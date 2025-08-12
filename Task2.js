@@ -7,7 +7,7 @@
 // - findPreviousPrime(n)
 // function should return: the largest prime number < n
 
-let n = 1
+let n = 92
 console.log(`\nInput number is: ${n}`)
 console.log(findNextPrime(n))
 console.log(findPreviousPrime(n))
@@ -15,14 +15,14 @@ console.log(findPreviousPrime(n))
 
 function isPrime(number) {
     if (number < 2) return false;
-    for (let i = 2; i < number; i++) {
+    let qu = Math.sqrt(number)
+    for (let i = 2; i < qu; i++) {
         if (number % i === 0) {
             return false
         }
     }
     return true
 }
-
 
 function findNextPrime(number) {
     while (true) {

@@ -35,16 +35,24 @@ function isAnagram(str1, str2) {
     return str1 === str2
 }
 
+
 function sortString(string) {
-    string = string.toLowerCase().split('')
-    for (let i = 0; i < string.length; i++) {
-        for (let j = 0; j < string.length; j++) {
-            if (string[j] > string[j + 1]) {
-                let temp = string[j]
-                string[j] = string[j + 1]
-                string[j + 1] = temp
-            }
-        }
-    }
-    return string.join('')
+    let cmpFunc = (a, b) => a > b ? +1 : -1
+    return string.toLowerCase().split('').sort(cmpFunc).join('')
 }
+
+// function sortString(string) {
+//     string = string.toLowerCase().split('')
+//     for (let i = 0; i < string.length; i++) {
+//         for (let j = 0; j < string.length; j++) {
+//             if (string[j] > string[j + 1]) {
+//                 let temp = string[j]
+//                 string[j] = string[j + 1]
+//                 string[j + 1] = temp
+//             }
+//         }
+//     }
+//     return string.join('')
+// }
+
+

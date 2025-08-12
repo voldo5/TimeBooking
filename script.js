@@ -67,14 +67,6 @@ taskButton.onclick = function getInputValue() {
         default:
             break;
     }
-
-    // for (let i = 0; i < initialData.length; i++) {
-    //     if (isNaN(Number(initialData[i]))) {
-    //         alert("Type only numbers!!!")
-    //         return
-    //     }
-    // }
-
 }
 
 
@@ -88,11 +80,11 @@ let taskData = [
 
 
 
-
 function getMaxElmHavingNegBrother(arrOfInt) {
     let max = 0
+    let brothers = new Set(arrOfInt)
     for (let i = 0; i < arrOfInt.length; i++) {
-        if (arrOfInt.includes(arrOfInt[i] * -1) && arrOfInt[i] > max) {
+        if (brothers.has(arrOfInt[i] * -1) && arrOfInt[i] > max) {
             max = arrOfInt[i]
         }
     }
@@ -123,7 +115,8 @@ function findPrime(number) {
 
     function isPrime(number) {
         if (number < 2) return false;
-        for (let i = 2; i < number; i++) {
+        let qu = Math.sqrt(number)
+        for (let i = 2; i < qu; i++) {
             if (number % i === 0) {
                 return false
             }
@@ -158,14 +151,15 @@ function getLCM(arrayOfNumbers) {
 
 
 function findSmallestNonExisting(arrayOfNumbers) {
-    let index = 1
+    let i = 0
     arrayOfNumbers.sort((a, b) => a - b)
-    while (true) {
-        if (!arrayOfNumbers.includes(index)) {
-            return `The smallest number, that is not contained in this ${arrayOfNumbers} array is: ${index}`
+    for (; i < sortedArray.length; i++) {
+        if (sortedArray[i] !== i + 1) {
+            return i + 1
         }
-        index++
     }
+
+    return i + 1
 
 }
 
@@ -184,15 +178,6 @@ function isAnagram(str1, str2) {
 }
 
 function sortString(string) {
-    string = string.toLowerCase().split('')
-    for (let i = 0; i < string.length; i++) {
-        for (let j = 0; j < string.length; j++) {
-            if (string[j] > string[j + 1]) {
-                let temp = string[j]
-                string[j] = string[j + 1]
-                string[j + 1] = temp
-            }
-        }
-    }
-    return string.join('')
+    let cmpFunc = (a, b) => a > b ? +1 : -1
+    return string.toLowerCase().split('').sort(cmpFunc).join('')
 }
