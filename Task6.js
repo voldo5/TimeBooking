@@ -5,28 +5,36 @@
 // expected result: 1.
 
 let arr = [1, 0, -5, 6, 1, 0];
-console.log(findDuplicate(arr))
+// usefull array functions
+// https://www.w3schools.com/js/js_array_methods.asp
+// https://www.w3schools.com/js/js_array_iteration.asp#mark_filter
+
+const notPos = arr.filter((x) => x <= 0);
+
+const res = findDuplicate(arr);
+console.log(res == null ? "Not found" : res);
 
 function findDuplicate(array) {
-    let originals = new Set()
+  let originals = new Set();
 
-    for (let i = 0; i < array.length; i++) {
-        if (originals.has(array[i])) {
-            return array[i]
-        }
-        originals.add(array[i])
+  for (let i = 0; i < array.length; i++) {
+    if (originals.has(array[i])) {
+      return array[i];
     }
+    originals.add(array[i]);
+  }
 
-    return "There is no duplicate in this array"
+  // AN: better to return null...?
+  return null;
 
-    // let setOfArray = new Set(array)
-    // if (array.length === setOfArray.size) {
-    //     return "There is no duplicate in this array"
-    // }
+  // let setOfArray = new Set(array)
+  // if (array.length === setOfArray.size) {
+  //     return "There is no duplicate in this array"
+  // }
 
-    // for (let i = 0; i < array.length; i++) {
-    //     if (array.includes(array[i], [i + 1])) {
-    //         return array[i]
-    //     }
-    // }
+  // for (let i = 0; i < array.length; i++) {
+  //     if (array.includes(array[i], [i + 1])) {
+  //         return array[i]
+  //     }
+  // }
 }

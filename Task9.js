@@ -10,43 +10,36 @@
 // Mary, 1
 // ....
 
-const { sortByCount } = require('./Task10.js')
+const { sortByCount } = require("./Task10.js");
 
+let count = Math.floor(Math.random() * 50);
+let duplicateList = generateArrayofObjects(count);
+console.log(duplicateList);
 
-
-let count = Math.floor(Math.random() * 50)
-let duplicateList = generateArrayofObjects(count)
-console.log(duplicateList)
-
-console.log(sortByCount(duplicateList))
+console.log(sortByCount(duplicateList));
 
 function generateArrayofObjects(count) {
-    const names = ["John", "Mary", "Alice", "Bob"];
-    let array = []
-    let duplicates = {}
-    let name
+  const names = ["John", "Mary", "Alice", "Bob"];
+  let array = [];
+  let duplicates = {};
+  let name;
 
-    // for (let i = 1; i <= count; i++) {
-    //     name  = i % 2 === 0 ? "Mary" : "John"
-    //     array.push({ name, id: i })
-    // }
+  // for (let i = 1; i <= count; i++) {
+  //     name  = i % 2 === 0 ? "Mary" : "John"
+  //     array.push({ name, id: i })
+  // }
 
-    for (let i = 1; i <= count; i++) {
-        name = names[Math.floor(Math.random() * names.length)]
-        array.push({ name, id: i })
+  for (let i = 1; i <= count; i++) {
+    name = names[Math.floor(Math.random() * names.length)];
+    array.push({ name, id: i });
+  }
+
+  for (const element of array) {
+    if (!(element.name in duplicates)) {
+      duplicates[element.name] = 0;
     }
-
-    for (const element of array) {
-        if (!(element.name in duplicates)) {
-            duplicates[element.name] = 0
-        }
-        duplicates[element.name] += 1
-    }
-    console.log(array)
-
-
-    return duplicates
+    duplicates[element.name] += 1;
+  }
+  console.log(array);
+  return duplicates;
 }
-
-
-

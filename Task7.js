@@ -10,75 +10,87 @@
 // The same for users.
 // Efforts: there should be generate a random number of spent hours from 0 to 8
 
+const r4 = randFromTo(1, 2);
 
-const { groupTheRecordsByUser } = require('./Task8.js')
+const { groupTheRecordsByUser } = require("./Task8.js");
 
 const names = [
-    "John Smith",
-    "Emily Johnson",
-    "Michael Brown",
-    "Sarah Miller",
-    "David Wilson",
-    "Olivia Taylor",
-    "James Anderson",
-    "Sophia Martinez",
-    "Daniel Thomas",
-    "Isabella Moore"
+  "John Smith",
+  "Emily Johnson",
+  "Michael Brown",
+  "Sarah Miller",
+  "David Wilson",
+  "Olivia Taylor",
+  "James Anderson",
+  "Sophia Martinez",
+  "Daniel Thomas",
+  "Isabella Moore",
 ];
 
 const projects = [
-    "AI Chatbot Development",
-    "E-commerce Platform",
-    "Mobile Banking App",
-    "Social Media Analytics",
-    "Fitness Tracker",
-    "Online Learning Portal",
-    "Smart Home Automation",
-    "Food Delivery Service",
-    "Blockchain Payment System",
-    "Weather Forecasting Tool"
+  "AI Chatbot Development",
+  "E-commerce Platform",
+  "Mobile Banking App",
+  "Social Media Analytics",
+  "Fitness Tracker",
+  "Online Learning Portal",
+  "Smart Home Automation",
+  "Food Delivery Service",
+  "Blockchain Payment System",
+  "Weather Forecasting Tool",
 ];
 
 const tasks = [
-    "Design UI mockups",
-    "Implement authentication",
-    "Create database schema",
-    "Write API documentation",
-    "Fix critical bugs",
-    "Optimize performance",
-    "Integrate payment gateway",
-    "Set up CI/CD pipeline",
-    "Conduct user testing",
-    "Deploy to production"
+  "Design UI mockups",
+  "Implement authentication",
+  "Create database schema",
+  "Write API documentation",
+  "Fix critical bugs",
+  "Optimize performance",
+  "Integrate payment gateway",
+  "Set up CI/CD pipeline",
+  "Conduct user testing",
+  "Deploy to production",
 ];
 
+let count = 20;
+let arrayOfRecords = generateArrayOfRecords(count);
 
+const arrOfEff = arrayOfRecords.map((x) => x.efforts);
+const effSum = arrOfEff.reduce((s, x) => s + x);
+const effSum1 = arrayOfRecords.reduce((s, x) => s + x.efforts, 0);
 
-let count = 80
-let arrayOfRecords = generateArrayOfRecords(count)
-console.log(arrayOfRecords)
+console.log(arrayOfRecords);
 
-console.log(groupTheRecordsByUser(arrayOfRecords))
-
+const grpRes = groupTheRecordsByUser(arrayOfRecords);
+console.log(grpRes);
+console.log("done");
 
 function generateArrayOfRecords(count) {
-    let arrayOfRecords = []
-    for (let i = 0; i < count; i++) {
-        arrayOfRecords.push({
-            user: names[Math.floor(Math.random() * names.length)],
-            date: randomDate(new Date(), new Date(2025, 11, 31)),
-            proj: projects[Math.floor(Math.random() * projects.length)],
-            task: tasks[Math.floor(Math.random() * tasks.length)],
-            efforts: Math.floor(Math.random() * 9)
-        })
-    }
-    return arrayOfRecords
+  let arrayOfRecords = [];
+  for (let i = 0; i < count; i++) {
+    arrayOfRecords.push({
+      user: names[randFromTo(0, names.length - 1)],
+      date: randomDate(new Date(), new Date(2025, 11, 31)),
+      proj: projects[Math.floor(Math.random() * projects.length)],
+      task: tasks[Math.floor(Math.random() * tasks.length)],
+      efforts: Math.floor(Math.random() * 9),
+    });
+  }
+  return arrayOfRecords;
 }
 
-
+function randFromTo(n1, n2) {
+  if (n1 == n2) return n1;
+  if (n1 > n2) {
+    [n1, n2] = [n2, n1];
+  }
+  const rnd = Math.floor(Math.random() * (n2 - n1 + 1));
+  return n1 + rnd;
+}
 function randomDate(start, end) {
-    let date = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()))
-    return date.toISOString().split("T")[0];
+  let date = new Date(
+    start.getTime() + Math.random() * (end.getTime() - start.getTime())
+  );
+  return date.toISOString().split("T")[0];
 }
-
-
