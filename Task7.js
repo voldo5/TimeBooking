@@ -53,7 +53,7 @@ const tasks = [
   "Deploy to production",
 ];
 
-let count = 20;
+let count = 10;
 let arrayOfRecords = generateArrayOfRecords(count);
 
 const arrOfEff = arrayOfRecords.map((x) => x.efforts);
@@ -63,8 +63,7 @@ const effSum1 = arrayOfRecords.reduce((s, x) => s + x.efforts, 0);
 console.log(arrayOfRecords);
 
 const grpRes = groupTheRecordsByUser(arrayOfRecords);
-console.log(grpRes);
-console.log("done");
+console.log(makeOutput(grpRes));
 
 function generateArrayOfRecords(count) {
   let arrayOfRecords = [];
@@ -72,9 +71,9 @@ function generateArrayOfRecords(count) {
     arrayOfRecords.push({
       user: names[randFromTo(0, names.length - 1)],
       date: randomDate(new Date(), new Date(2025, 11, 31)),
-      proj: projects[Math.floor(Math.random() * projects.length)],
-      task: tasks[Math.floor(Math.random() * tasks.length)],
-      efforts: Math.floor(Math.random() * 9),
+      proj: projects[randFromTo(0, projects.length - 1)],
+      task: tasks[randFromTo(0, tasks.length - 1)],
+      efforts: randFromTo(0, 8),
     });
   }
   return arrayOfRecords;
@@ -93,4 +92,16 @@ function randomDate(start, end) {
     start.getTime() + Math.random() * (end.getTime() - start.getTime())
   );
   return date.toISOString().split("T")[0];
+}
+
+
+function makeOutput(listOfUsers) {
+  let formatListOfUsers = ''
+  for (const user in listOfUsers) {
+    formatListOfUsers += `\nUser: ${user}\n`
+    for (const record in listOfUsers[user]) {
+      formatListOfUsers += `${record}: ${listOfUsers[user][record]}h;\n`
+    }
+  }
+  return formatListOfUsers
 }

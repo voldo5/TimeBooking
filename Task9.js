@@ -14,9 +14,10 @@ const { sortByCount } = require("./Task10.js");
 
 let count = Math.floor(Math.random() * 50);
 let duplicateList = generateArrayofObjects(count);
-console.log(duplicateList);
 
-console.log(sortByCount(duplicateList));
+console.log(makeOutput(duplicateList));
+
+console.log(makeOutput(sortByCount(duplicateList)));
 
 function generateArrayofObjects(count) {
   const names = ["John", "Mary", "Alice", "Bob"];
@@ -42,4 +43,13 @@ function generateArrayofObjects(count) {
   }
   console.log(array);
   return duplicates;
+}
+
+
+function makeOutput(duplicateList) {
+  let formatListOfUsers = `\nname  count\n`
+  for (const person in duplicateList) {
+    formatListOfUsers += `${person}, ${duplicateList[person]};\n`
+  }
+  return formatListOfUsers
 }
