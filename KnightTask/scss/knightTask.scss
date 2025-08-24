@@ -1,0 +1,174 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 80%;
+  margin: auto;
+  background-color: whitesmoke;
+  border: 1px solid black;
+  border-radius: 15px;
+  margin-top: 40px;
+
+  .button {
+    cursor: pointer;
+    box-shadow: 0px 0px 2px 0px rgba(0, 0, 0, 0.75);
+    transition: 0.5s;
+    background-color: rgb(58, 58, 58);
+    color: white;
+    border: 1px solid black;
+    border-radius: 8px;
+    margin: 5px;
+    padding: 10px;
+
+    &:hover {
+      background-color: rgb(107, 107, 107);
+      border-radius: 12px;
+    }
+  }
+
+  h1 {
+    margin-top: 20px;
+    font-size: 25px;
+    text-align: center;
+  }
+
+  .mainLink {
+    font-size: 13px;
+    color: black;
+    border: 1px solid transparent;
+    transition: 0.5s;
+
+    &:hover {
+      border-bottom: 1px solid black;
+    }
+  }
+
+  .inputs {
+    width: 45%;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+  }
+  #taskInput {
+    border: 1px solid black;
+    border-radius: 5px;
+    width: 80%;
+    padding: 10px;
+  }
+
+  #submitButton {
+    cursor: pointer;
+    width: 20%;
+  }
+
+  .chessBoard {
+    margin: 20px 0px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid black;
+
+    .chessBoardRow {
+      display: flex;
+
+      &:nth-child(odd) {
+        .chessBoardCell {
+          &:nth-child(odd) {
+            background-color: #eeeed4;
+          }
+          &:nth-child(even) {
+            background-color: #7d945c;
+          }
+        }
+      }
+
+      &:nth-child(even) {
+        .chessBoardCell {
+          &:nth-child(even) {
+            background-color: #eeeed4;
+          }
+          &:nth-child(odd) {
+            background-color: #7d945c;
+          }
+        }
+      }
+
+      .chessBoardCell {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: 3px solid transparent;
+        transition: 0.5s;
+        position: relative;
+        cursor: pointer;
+
+        &:hover {
+          border: 3px solid black;
+        }
+      }
+    }
+  }
+
+  .bgImg {
+    background-size: cover;
+    background-repeat: no-repeat;
+    height: 40px;
+    width: 40px;
+  }
+
+  .knightImg {
+    background-image: url("../images/DarkKnight.webp");
+    top: 0;
+    bottom: 0;
+    position: absolute;
+
+    z-index: 10;
+  }
+
+  .endImg {
+    background-image: url("../images/Flag.png");
+  }
+
+  .crossImg {
+    background-image: url("../images/Cross.png");
+    height: 15px;
+    width: 15px;
+  }
+
+  #taskCondition {
+    font-size: 19px;
+  }
+
+  #taskResult {
+    font-size: 19px;
+    margin: 10px;
+  }
+}
