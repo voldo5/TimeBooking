@@ -1,7 +1,7 @@
-// const size = 7
+// const size = 5
 
-// const startPoint = { x: 7, y: 7 }
-// const endPoint = { x: 0, y: 0 }
+// const startPoint = { x: 4, y: 4 }
+// const endPoint = { x: 1, y: 0 }
 
 // let knightWay = getKnightWay(startPoint, endPoint)
 // knightWay !== null ? console.log(knightWay) : console.log(`The way not found`)
@@ -49,7 +49,7 @@ function calculateMoves(startPoint) {
         nextMove.x = startPoint.x + moves[i][0]
         nextMove.y = startPoint.y + moves[i][1]
 
-        if ((nextMove.x >= 0 && nextMove.y >= 0) && (nextMove.x <= size && nextMove.y <= size)) {
+        if ((nextMove.x >= 0 && nextMove.y >= 0) && (nextMove.x < size && nextMove.y < size)) {
             nextMoves.push(nextMove)
         }
 

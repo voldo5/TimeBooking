@@ -61,6 +61,7 @@ function getPoint(column, row) {
         taskCondition.innerHTML = `Size: ${size}, Start point: (${startPoint.x + 1}; ${startPoint.y + 1}), End point: (${endPoint.x + 1}; ${endPoint.y + 1})`
         knightPath = getKnightWay(startPoint, endPoint)
         putCrosses()
+        animateKnight(knightPath, size);
 
         taskResult.innerHTML = makeOutput(knightPath)
     }
@@ -106,4 +107,61 @@ function makeOutput(path) {
         resultString += (`(${path[i].x + 1}; ${path[i].y + 1}) `)
     }
     return (`The shortes knight path  is: ` + resultString)
+}
+
+function animateKnight(path, size) {
+    if (!path || path.length < 2) return;
+
+    let knightImg = document.querySelector('.knightImg');
+    if (!knightImg) return;
+
+    let allChessBoardCells = document.querySelectorAll('.chessBoardCell');
+
+    function getIndex(x, y) {
+        return (size - 1 - y) * size + x;
+    }
+
+    moveAlong(path)
+
+    function moveAlong(route) {
+        let i = 0;
+
+        function moveStep() {
+            if (i >= route.length - 1) {
+                return;
+            }
+
+            let from = route[i];
+            let to = route[i + 1];
+
+            let fromCell = allChessBoardCells[getIndex(from.x, from.y)];
+            let toCell = allChessBoardCells[getIndex(to.x, to.y)];
+
+            let fromRect = fromCell.getBoundingClientRect();
+            let toRect = toCell.getBoundingClientRect();
+
+            let dx = toRect.left - fromRect.left;
+            let dy = toRect.top - fromRect.top;
+
+            knightImg.style.transition = "transform 0.5s linear";
+            knightImg.style.transform = `translate(${dx}px, 0px)`;
+
+            setTimeout(() => {
+                knightImg.style.transition = "transform 0.5s linear";
+                knightImg.style.transform = `translate(${dx}px, ${dy}px)`;
+
+                setTimeout(() => {
+                    toCell.appendChild(knightImg);
+                    knightImg.style.transition = "none";
+                    knightImg.style.transform = "none";
+
+                    i++;
+                    moveStep();
+                }, 500);
+            }, 500);
+        }
+
+        moveStep();
+    }
+
 }
