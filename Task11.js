@@ -1,5 +1,4 @@
-// there is set of nodes, 
-
+// there is set of nodes,
 // node has the following structure:
 // {key: <number>, next: <ref. to the next node>}
 // the set of nodes can have loops:
@@ -25,66 +24,9 @@
 
 // getTheNodeByIndex(int idx)
 
-// let count = 10
-// let rootNode = 5
-// let visited = new Set()
-// let listOfNodes = makeNodes()
-
-
-// console.log(listOfNodes)
-// let result = findTheLoop(listOfNodes, listOfNodes[rootNode], 0)
-// makeOutput(result)
-
-
-// function findTheLoop(listOfNodes, rootNode, count) {
-//     let countOfNodes = count
-//     let curSize = visited.size
-//     visited.add(rootNode.key)
-
-//     if (visited.size === curSize) {
-//         return [countOfNodes, rootNode.key]
-//     }
-
-//     countOfNodes++
-//     let res = findTheLoop(listOfNodes, listOfNodes[rootNode.next.key - 1], countOfNodes)
-//     return res
-// }
-
-
-// function makeNodes() {
-//     let listOfNodes = []
-//     for (let i = 0; i < count; i++) {
-//         listOfNodes.push({ key: i + 1, next: null })
-//     }
-
-//     for (let i = 0; i < count; i++) {
-//         let randIndex = randTo(count)
-//         listOfNodes[i].next = listOfNodes[randIndex]
-//     }
-
-//     return listOfNodes
-// }
-
-// function randTo(max) {
-//     return Math.floor(Math.random() * max)
-// }
-
-
-// function makeOutput() {
-//     let output = ""
-//     for (const key of visited) {
-//         output += `${key} -> `
-//     }
-//     output += result[1]
-
-//     console.log(`\n\nCount of nodes: ${result[0]}`)
-//     console.log(`Node making a loop: ${result[1]}`)
-//     console.log(`\n${output}`)
-// }
-
 
 class Node {
-    constructor(key) {
+    constructor(key, next) {
         this.key = key;
         this.next = null
     }
@@ -93,32 +35,38 @@ class Node {
 class ListNode {
     constructor() {
         this.rootNode = null
-        this.listOfNodes = []
     }
+
+
+    // ~~~~~~~~~~~~~  Main Methods  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     createFromString(listOfCSVIntegers) {
         let integersList = listOfCSVIntegers.split(',').map(integer => Number(integer))
-        this.listOfNodes = integersList.map(integer => new Node(integer))
+        this.rootNode = new Node(integersList[0])
+        let currentNode = this.rootNode
 
-        for (let i = 0; i < this.listOfNodes.length - 1; i++) {
-            this.listOfNodes[i].next = this.listOfNodes[i + 1]
-        }
+        for (let i = 1; i < integersList.length; i++) {
+            let repeatNode = this.rootNode
 
-        let lastNode = this.listOfNodes[this.listOfNodes.length - 1]
-        for (let i = 0; i < this.listOfNodes.length - 1; i++) {
-            if (this.listOfNodes[i].key === lastNode.key) {
-                this.listOfNodes[this.listOfNodes.length - 2].next = this.listOfNodes[i]
-                this.listOfNodes.pop()
-                break
+            while (repeatNode) {
+                if (repeatNode.key === integersList[i]) {
+                    currentNode.next = repeatNode
+                    return this.rootNode
+                }
+                repeatNode = repeatNode.next;
             }
+
+            let newNode = new Node(integersList[i])
+            currentNode.next = newNode
+            currentNode = newNode
         }
 
-        return this.listOfNodes
+        return this.rootNode
     }
 
-    getCount(rootNode) {
-        this.getRootNode(rootNode)
-        if (!this.rootNode) {
+    getCount(keyOfChosenNode) {
+        let chosenNode = this.getchosenNode(keyOfChosenNode)
+        if (!chosenNode) {
             return null
         }
 
@@ -127,21 +75,20 @@ class ListNode {
 
 
         if (!meetingNode) {
-
-            let cur = this.rootNode
+            let cur = chosenNode
             while (cur) {
                 count++
                 cur = cur.next
             }
-            console.log(`Number of nodes ${count} from node ${rootNode}`)
+            console.log(`Quantity of nodes from node ${keyOfChosenNode} is: ${count}`)
             return count
         }
 
         let cycleLength = this.getCycleLength(meetingNode)
 
         let tailLength = 0;
-        let node1 = this.rootNode;
-        let node2 = this.rootNode;
+        let node1 = chosenNode;
+        let node2 = chosenNode;
 
         for (let i = 0; i < cycleLength; i++) {
             node2 = node2.next;
@@ -154,20 +101,20 @@ class ListNode {
         }
 
         count = tailLength + cycleLength
-        console.log(`Number of nodes ${count} from node ${rootNode}`)
+        console.log(`Quantity of nodes from node ${keyOfChosenNode} is: ${count}`)
         return count;
     }
 
-    getLastNode(rootNode) {
-        this.getRootNode(rootNode)
-        if (!this.rootNode) {
+    getLastNode(keyOfChosenNode) {
+        let chosenNode = this.getchosenNode(keyOfChosenNode)
+        if (!chosenNode) {
             return null
         }
 
         let meetingNode = this.detectCycle()
 
         if (!meetingNode) {
-            let cur = this.rootNode
+            let cur = chosenNode
             while (cur.next) {
                 cur = cur.next
             }
@@ -177,8 +124,8 @@ class ListNode {
 
         let cycleLength = this.getCycleLength(meetingNode)
 
-        let node1 = this.rootNode;
-        let node2 = this.rootNode;
+        let node1 = chosenNode;
+        let node2 = chosenNode;
 
         for (let i = 0; i < cycleLength; i++) {
             node2 = node2.next;
@@ -196,16 +143,26 @@ class ListNode {
             cur = cur.next;
         }
 
-        console.log(`Node that make a loop: ${cur.key}`)
+        console.log(`The last node before the cycle is: ${cur.key}`)
         return cur.key;
     }
 
     getTheNodeByIndex(index) {
-        let chosenNode = this.listOfNodes[index]
-        let nextOutput = chosenNode.next == null ? `null` : `ref to Node ${chosenNode.next.key}`
-        console.log(`Chosen node by index is: Node[${index}] {key: ${chosenNode.key}, next: ${nextOutput}} `)
+        let current = this.rootNode
+        let chosenNode
+        for (let i = 0; i < index; i++) {
+            current = current.next
+        }
+        chosenNode = current
+
+        let nextOutput = chosenNode.next === null ? `null` : `ref to Node ${chosenNode.next.key}`
+        console.log(`Chosen node by index(${index}) is: Node {key: ${chosenNode.key}, next: ${nextOutput}} `)
         return chosenNode
     }
+
+
+
+    // ~~~~~~~~~~~~~  Helping Methods  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     detectCycle() {
         let slow = this.rootNode;
@@ -223,20 +180,6 @@ class ListNode {
         return null;
     }
 
-    getRootNode(rootNode) {
-        this.rootNode = null
-        for (const node of this.listOfNodes) {
-            if (node.key === rootNode) {
-                this.rootNode = node
-                break
-            }
-        }
-        if (this.rootNode == null) {
-            console.log(`\nThere is no rootNode such as ${rootNode}, choose another!!!`)
-        }
-
-    }
-
     getCycleLength(meetingNode) {
         let cycleLength = 1;
         let temp = meetingNode.next;
@@ -247,25 +190,51 @@ class ListNode {
         return cycleLength
     }
 
+    getchosenNode(chosenNode) {
+        let current = this.rootNode
+        let map = new Map()
+
+        while (current.next) {
+            if (chosenNode === current.key) {
+                return current
+            }
+
+            if (map.has(current.key)) {
+                break
+            }
+
+            map.set(current.key, current)
+            current = current.next
+        }
+
+        console.log(`\nThere is no rootNode such as ${rootNode}, choose another!!!`)
+    }
+
     createListOutput() {
-        let output = `${this.listOfNodes[0].key}`
-        for (const node of this.listOfNodes) {
-            output += node.next !== null ? ` -> ${node.next.key}` : ` -> null`
+        let output = `${this.rootNode.key}`
+        let current = this.rootNode
+        let map = new Map()
+        while (current?.next || current?.next === null) {
+            if (map.has(current.key)) {
+                break
+            }
+
+            output += current.next !== null ? ` -> ${current.next.key}` : ` -> null`
+            map.set(current.key, current)
+            current = current.next
         }
         console.log(output)
     }
 }
 
 let list = new ListNode()
-let listOfNodes = list.createFromString('1,2,7,6,9,4,3,4')
-
+let listOfNodes = list.createFromString('1,2,7,4,3,4')
 list.createListOutput()
-// console.log(listOfNodes)
 
-//Type a key value of node. Example Node {key:4, next: Node{...}}, type getCount(4). The same with method getLastNode. Return count[number] or key value[number] of last Node or null
-list.getCount(5)
-list.getLastNode(1)
 
-//Type a node's index of array. Return node by index [object]
-list.getTheNodeByIndex(0)
+//Type a key value of node. Example Node {key:4, next: Node{...}}, type getCount(4). The same with method getLastNode. Return count(type:number) or key value(type:number) of last Node or null
+list.getCount(3)
+list.getLastNode(2)
 
+//Type a node's index of array. Return node by index (type:object)
+list.getTheNodeByIndex(5)
