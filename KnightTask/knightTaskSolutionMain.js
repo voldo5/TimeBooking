@@ -12,9 +12,10 @@ let size
 
 
 button.addEventListener("click", () => {
-    if (Number(input.value) < 3) {
-        alert("Please type number 4 or more")
+    if (Number(input.value) < 4 || Number(input.value) > 30) {
+        alert("Please type number from 4 to 30")
     } else {
+        resetAllParam()
         size = input.value
         createChessBoard(size)
     }
@@ -50,8 +51,11 @@ function getPoint(column, row) {
     if (!startPoint && !endPoint) {
         let knightImg = document.createElement("div")
         knightImg.className = "knightImg bgImg"
+        let startImg = document.createElement("div")
+        startImg.className = "startImg bgImg"
         startPoint = { x: column, y: row }
         event.target.append(knightImg)
+        event.target.append(startImg)
 
     } else if (startPoint && !endPoint) {
         let endImg = document.createElement("div")
@@ -62,29 +66,38 @@ function getPoint(column, row) {
         knightPath = getKnightWay(startPoint, endPoint)
         putCrosses()
         animateKnight(knightPath, size);
-
         taskResult.innerHTML = makeOutput(knightPath)
     }
     else {
-        taskCondition.innerHTML = ``
-        let endImg = document.querySelector('.endImg')
-        let knightImg = document.querySelector('.knightImg')
-        endImg.remove()
-        knightImg.remove()
-        startPoint = null
-        endPoint = null
-        deleteCrosses()
-        taskCondition.innerHTML = "Choose start point and end point by clicking on the chessboard cell"
-        taskResult.innerHTML = ''
+        resetAllParam()
     }
 }
 
-function deleteCrosses() {
+function resetAllParam() {
+    taskCondition.innerHTML = ``
+    let endImg = document.querySelector('.endImg')
+    let startImg = document.querySelector('.startImg')
+    let knightImg = document.querySelector('.knightImg')
+    endImg?.remove()
+    startImg?.remove()
+    knightImg?.remove()
+    startPoint = null
+    endPoint = null
     let allCrosses = document.querySelectorAll('.crossImg')
     for (let i = 0; i < allCrosses.length; i++) {
         allCrosses[i].remove();
     }
+    // deleteCrosses()
+    taskCondition.innerHTML = "Choose start point and end point by clicking on the chessboard cell"
+    taskResult.innerHTML = ''
 }
+
+// function deleteCrosses() {
+//     let allCrosses = document.querySelectorAll('.crossImg')
+//     for (let i = 0; i < allCrosses.length; i++) {
+//         allCrosses[i].remove();
+//     }
+// }
 
 function putCrosses() {
     let allChessBoardCells = document.querySelectorAll('.chessBoardCell')
@@ -106,7 +119,7 @@ function makeOutput(path) {
     for (let i = 0; i < path.length; i++) {
         resultString += (`(${path[i].x + 1}; ${path[i].y + 1}) `)
     }
-    return (`The shortes knight path  is: ` + resultString)
+    return (`The shortes knight path is: ` + resultString)
 }
 
 function animateKnight(path, size) {
@@ -151,6 +164,9 @@ function animateKnight(path, size) {
                 knightImg.style.transform = `translate(${dx}px, ${dy}px)`;
 
                 setTimeout(() => {
+                    if (startPoint == null || endPoint == null) {
+                        return;
+                    }
                     toCell.appendChild(knightImg);
                     knightImg.style.transition = "none";
                     knightImg.style.transform = "none";

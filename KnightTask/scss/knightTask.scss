@@ -153,8 +153,12 @@ main {
     z-index: 10;
   }
 
+  .startImg {
+    background-image: url("../images/StartPoint.png");
+  }
+
   .endImg {
-    background-image: url("../images/Flag.png");
+    background-image: url("../images/FinishPoint.png");
   }
 
   .crossImg {
