@@ -9,7 +9,7 @@
 // getSortedArray(node) -> returns array of keys;
 // deleteNode(binTree, nodeToDelete); ✓✓✓
 // findLeaf(binTree.root, keyOfNodeToFind); ✓✓✓
-// try implement as 2 variants: findLeafRecursive(binTree.root, keyOfNode); and findLeafIterative(binTree.root, keyOfNode);
+// try implement as 2 variants: findLeafRecursive(binTree.root, keyOfNode); and findLeafIterative(binTree.root, keyOfNode); ✓✓✓
 
 // binTreeToString(binTree); ✓✓✓
 // should output nodes as:
@@ -84,6 +84,22 @@ class BinaryTree {
         } else {
             return this.findLeaf(root.right, keyOfNodeToFind)
         }
+
+        // let current = root
+        // while (true) {
+        //     if (current === null || keyOfNodeToFind === current.key) {
+        //         break
+        //     } else if (current.key > keyOfNodeToFind) {
+        //         current = current.left
+        //     } else {
+        //         current = current.right
+        //     }
+        // }
+
+        // let output = `The Node ${keyOfNodeToFind} is`
+        // output += current === null ? ` not found` : ` found`
+        // console.log(output)
+        // return current
     }
 
     deleteNode(root, nodeToDelete) {
@@ -186,8 +202,9 @@ binTree.deleteNode(binTree.root, 11);
 binTree.findLeaf(binTree.root, 11);
 
 binTree.findLeaf(binTree.root, 9.1);
+binTree.findLeaf(binTree.root, 9.2);
 
-let sortedArray = binTree.getSortedArray(binTree.root)
-console.log(sortedArray)
+// let sortedArray = binTree.getSortedArray(binTree.root)
+// console.log(sortedArray)
 
-binTree.binTreeToString(binTree.root)
+// binTree.binTreeToString(binTree.root)
