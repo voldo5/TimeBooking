@@ -1,210 +1,87 @@
-// Implement the following methods to work with Binary_search_tree
-// Use node objects like: 
+let binTree = new BinaryTree()
 
-// let binTree = { root: null };
-// let node = { key: 10, left: null, right: null, parent: null };
+let buttons = document.querySelectorAll(".button")
+let inputs = document.querySelectorAll(".insertInput")
+let taskResult = document.getElementById('taskResult')
+taskResult.innerHTML = "Add new Node!!!"
 
-// Methods:
-// addLeaf(binTree, nodeId) ✓✓✓
-// getSortedArray(node) -> returns array of keys;
-// deleteNode(binTree, nodeToDelete); ✓✓✓
-// findLeaf(binTree.root, keyOfNodeToFind); ✓✓✓
-// try implement as 2 variants: findLeafRecursive(binTree.root, keyOfNode); and findLeafIterative(binTree.root, keyOfNode); ✓✓✓
-
-// binTreeToString(binTree); ✓✓✓
-// should output nodes as:
-// key: xx, leftKey: xx, rightKey: xx
+let binaryTreeCanvas = document.getElementById('binaryTreeCanvas')
 
 
-class Node {
-    constructor(key, left, right, parent) {
-        this.key = key
-        this.left = null
-        this.right = null
-        this.parent = null
-    }
-}
-
-class BinaryTree {
-    constructor() {
-        this.root = null
-    }
-
-    addLeaf(binTree, nodeId) {
-        let newNode = new Node(nodeId)
-        if (this.root === null) {
-            binTree.root = newNode
-            return
-        }
-
-        let current = binTree.root
-        while (true) {
-            if (current.key > newNode.key && current.left !== null) {
-                current = current.left
-            } else if (current.key < newNode.key && current.right !== null) {
-                current = current.right
-            }
-            else {
-                break
-            }
-        }
-
-        if (current.key > newNode.key) {
-            current.left = newNode
-        } else {
-            current.right = newNode
-        }
-        newNode.parent = current
-
-
-        // if (binTree.root === null) {
-        //     binTree.root = new Node(nodeId)
-        //     return
-        // }
-        // if (binTree.key === nodeId) {
-        //     console.log("Duplicates are not allowed")
-        //     return
-        // }
-
-        // if (binTree.root.key > nodeId) {
-        //     binTree.left = this.addLeaf(binTree.root.left, nodeId)
-        // } else if (binTree.root.key < nodeId) {
-        //     binTree.right = this.addLeaf(binTree.root.right, nodeId)
-        // }
-    }
-
-    findLeaf(root, keyOfNodeToFind) {
-        if (root === null || keyOfNodeToFind === root.key) {
-            let output = `The Node ${keyOfNodeToFind} is`
-            output += root === null ? ` not found` : ` found`
-            console.log(output)
-            return root
-        } else if (root.key > keyOfNodeToFind) {
-            return this.findLeaf(root.left, keyOfNodeToFind)
-        } else {
-            return this.findLeaf(root.right, keyOfNodeToFind)
-        }
-
-        // let current = root
-        // while (true) {
-        //     if (current === null || keyOfNodeToFind === current.key) {
-        //         break
-        //     } else if (current.key > keyOfNodeToFind) {
-        //         current = current.left
-        //     } else {
-        //         current = current.right
-        //     }
-        // }
-
-        // let output = `The Node ${keyOfNodeToFind} is`
-        // output += current === null ? ` not found` : ` found`
-        // console.log(output)
-        // return current
-    }
-
-    deleteNode(root, nodeToDelete) {
-        let foundedNode = this.findLeaf(root, nodeToDelete)
-        if (!foundedNode) {
-            // console.log("The Node is not found")
+for (let i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener("click", () => {
+        if (!Number(inputs[i].value)) {
+            alert("Please type number from 1 and higher")
             return null
         }
-        let parentNode = foundedNode.parent
 
+        let actionNode = null
+        if (buttons[i].id === "insertButton") {
+            actionNode = binTree.addLeaf(binTree, Number(inputs[i].value));
 
-        if (foundedNode.left === null) {
-            this.shiftNode(parentNode, foundedNode.right, foundedNode)
-        } else if (foundedNode.right === null) {
-            this.shiftNode(parentNode, foundedNode.left, foundedNode)
+            taskResult.innerHTML = actionNode === null ? `Node with key ${inputs[i].value} already exists` : `Node ${inputs[i].value} is added!`
+            deleteAllNodes()
+            paintTree(binTree.root)
+        } else if (buttons[i].id === "deleteButton") {
+            actionNode = binTree.deleteNode(binTree.root, Number(inputs[i].value));
+            taskResult.innerHTML = actionNode === null ? `Node ${inputs[i].value} isn't found!` : ` Node ${inputs[i].value} is deleted!`
+            deleteAllNodes()
+            paintTree(binTree.root)
         } else {
-            let successor = this.findLowestSuccessor(foundedNode.right)
-            foundedNode.key = successor.key
-            this.deleteNode(successor, successor.key)
+            actionNode = binTree.findLeaf(binTree.root, Number(inputs[i].value));
+            taskResult.innerHTML = actionNode === null ? `Node ${inputs[i].value} isn't found!` : ` Node ${inputs[i].value} is found!`
         }
-    }
-
-    shiftNode(parentNode, nodeShiftedSide, foundedNode) {
-        if (parentNode === null) {
-            this.root = nodeShiftedSide
-            if (nodeShiftedSide) {
-                nodeShiftedSide.parent = null
-            }
-            return
-        }
-
-        if (parentNode.left === foundedNode) {
-            parentNode.left = nodeShiftedSide
-        } else {
-            parentNode.right = nodeShiftedSide
-        }
-
-        if (nodeShiftedSide !== null) {
-            nodeShiftedSide.parent = parentNode
-        }
-    }
-
-    findLowestSuccessor(node) {
-        while (node.left !== null) {
-            node = node.left
-        }
-        return node
-    }
-
-    getSortedArray(node) {
-        if (node === null) {
-            return []
-        }
-
-        let sortedArray = []
-        sortedArray = [...sortedArray, ...this.getSortedArray(node.left)]
-        sortedArray.push(node.key)
-        sortedArray = [...sortedArray, ...this.getSortedArray(node.right)]
-        return sortedArray
-    }
-
-    binTreeToString(root) {
-        if (root !== null) {
-            this.binTreeToString(root.left)
-            console.log(`(key: ${root.key}, leftKey: ${root.left === null ? null : root.left.key}, rightKey: ${root.right === null ? null : root.right.key});  `)
-            this.binTreeToString(root.right)
-        }
-
-    }
-
-
+    })
 }
 
-let binTree = new BinaryTree()
-binTree.addLeaf(binTree, 7);
-binTree.addLeaf(binTree, 11);
-binTree.addLeaf(binTree, 9);
-binTree.addLeaf(binTree, 5);
-binTree.addLeaf(binTree, 3);
-binTree.addLeaf(binTree, 4);
-binTree.addLeaf(binTree, 2);
-binTree.addLeaf(binTree, 25);
-binTree.addLeaf(binTree, 12);
-binTree.addLeaf(binTree, 11.5);
-binTree.addLeaf(binTree, 11.8);
-binTree.addLeaf(binTree, 8.5);
-binTree.addLeaf(binTree, 11.69)
-binTree.addLeaf(binTree, 8.7);
-binTree.addLeaf(binTree, 9.1);
-binTree.addLeaf(binTree, 11.1);
 
-// binTree.findLeaf(binTree.root, 11) === null ? console.log(`The Node is not found`) : console.log(`The Node is found`);
-// binTree.deleteNode(binTree.root, 11);
-// binTree.findLeaf(binTree.root, 11) === null ? console.log(`The Node is not found`) : console.log(`The Node is found`);
+function paintTree(root, x = null, y = 20, step = 300) {
+    if (root === null) {
+        return
+    }
 
-// binTree.findLeaf(binTree.root, 9.1) === null ? console.log(`The Node is not found`) : console.log(`The Node is found`);
+    if (x === null) {
+        let containerWidth = binaryTreeCanvas.offsetWidth
+        x = containerWidth / 2
+    }
 
-binTree.findLeaf(binTree.root, 11);
-binTree.deleteNode(binTree.root, 11);
-binTree.findLeaf(binTree.root, 11);
+    if (step < 33) {
+        step = 33
+    }
 
-binTree.findLeaf(binTree.root, 9.1);
-binTree.findLeaf(binTree.root, 9.2);
+    let newNode = document.createElement('div')
+    newNode.className = "BinaryTreeNode"
+    newNode.innerHTML = root.key
 
-// let sortedArray = binTree.getSortedArray(binTree.root)
-// console.log(sortedArray)
+    newNode.style.left = `${x}px`
+    newNode.style.top = `${y}px`
 
-// binTree.binTreeToString(binTree.root)
+    binaryTreeCanvas.append(newNode)
+
+    paintTree(root.left, x - step, y + 50, step / 3)
+    paintTree(root.right, x + step, y + 50, step / 3)
+}
+
+
+
+function deleteAllNodes() {
+    while (binaryTreeCanvas.childNodes.length) {
+        binaryTreeCanvas.childNodes[0].remove()
+    }
+
+    // binaryTreeCanvas.childNodes.forEach(node => {
+    //     node.remove()
+    // });
+}
+
+
+
+
+
+
+
+
+
+
+
+

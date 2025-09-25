@@ -67,6 +67,7 @@ main .inputs {
   width: 45%;
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 20px;
 }
 main #taskInput {
@@ -96,10 +97,7 @@ main .chessBoard .chessBoardRow:nth-child(odd) .chessBoardCell:nth-child(odd) {
 main .chessBoard .chessBoardRow:nth-child(odd) .chessBoardCell:nth-child(even) {
   background-color: #7d945c;
 }
-main
-  .chessBoard
-  .chessBoardRow:nth-child(even)
-  .chessBoardCell:nth-child(even) {
+main .chessBoard .chessBoardRow:nth-child(even) .chessBoardCell:nth-child(even) {
   background-color: #eeeed4;
 }
 main .chessBoard .chessBoardRow:nth-child(even) .chessBoardCell:nth-child(odd) {
@@ -149,4 +147,4 @@ main #taskCondition {
 main #taskResult {
   font-size: 19px;
   margin: 10px;
-} /*# sourceMappingURL=knightTask.css.map */
+}/*# sourceMappingURL=knightTask.css.map */
