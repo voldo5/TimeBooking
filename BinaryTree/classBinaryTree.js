@@ -78,6 +78,8 @@ class BinaryTree {
     }
 
     findLeaf(root, keyOfNodeToFind) {
+
+    // findLeafRecursive
         if (root === null || keyOfNodeToFind === root.key) {
             let output = `The Node ${keyOfNodeToFind} is`
             output += root === null ? ` not found` : ` found`
@@ -89,6 +91,7 @@ class BinaryTree {
             return this.findLeaf(root.right, keyOfNodeToFind)
         }
 
+    // findLeafIterative
         // let current = root
         // while (true) {
         //     if (current === null || keyOfNodeToFind === current.key) {
@@ -194,12 +197,6 @@ class BinaryTree {
 // binTree.addLeaf(binTree, 11.69)
 // binTree.addLeaf(binTree, 8.7);
 // binTree.addLeaf(binTree, 9.1);
-
-// binTree.findLeaf(binTree.root, 11) === null ? console.log(`The Node is not found`) : console.log(`The Node is found`);
-// binTree.deleteNode(binTree.root, 11);
-// binTree.findLeaf(binTree.root, 11) === null ? console.log(`The Node is not found`) : console.log(`The Node is found`);
-
-// binTree.findLeaf(binTree.root, 9.1) === null ? console.log(`The Node is not found`) : console.log(`The Node is found`);
 
 // binTree.findLeaf(binTree.root, 11);
 // binTree.deleteNode(binTree.root, 11);
