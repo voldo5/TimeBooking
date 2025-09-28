@@ -1,9 +1,9 @@
-function quickSort(array, lowest, highest) {
+function quickSortHelper(array, lowest, highest) {
     if (highest > lowest) {
         let pivot = partition(array, lowest, highest)
 
-        quickSort(array, lowest, pivot - 1)
-        quickSort(array, pivot + 1, highest)
+        quickSortHelper(array, lowest, pivot - 1)
+        quickSortHelper(array, pivot + 1, highest)
 
     }
     return array
@@ -25,8 +25,15 @@ function partition(array, lowest, highest) {
     return pointer + 1
 }
 
-let array = [8, 7, 6, 1, 0, 9, 2, 15]
-console.log(`Unsorted Array: ${array}`)
+function quickSort(inArr) {
+    let array = [...inArr]
+    let lenght = array.length
 
-let sortedArr = quickSort(array, 0, array.length - 1)
-console.log(`Unsorted Array: ${sortedArr}`)
+    let sortedArr = quickSortHelper(array, 0, array.length - 1)
+    return sortedArr
+}
+
+
+// let array = [8, 7, 6, 1, 0, 9, 2, 15]
+// let sortedArr = quickSortHelper(array, 0, array.length - 1)
+// console.log(`Sorted Array: ${sortedArr}`)
