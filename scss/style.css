@@ -22,7 +22,6 @@ main {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 20px;
   width: 80%;
   margin: auto;
   background-color: whitesmoke;
@@ -62,6 +61,7 @@ main .taskList {
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
+  margin: 20px 0px;
 }
 main .taskInterface {
   width: 100%;
