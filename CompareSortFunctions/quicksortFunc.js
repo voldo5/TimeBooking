@@ -27,7 +27,6 @@ function partition(array, lowest, highest) {
 
 function quickSort(inArr) {
     let array = [...inArr]
-    let lenght = array.length
 
     let sortedArr = quickSortHelper(array, 0, array.length - 1)
     return sortedArr
