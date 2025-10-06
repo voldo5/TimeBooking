@@ -34,9 +34,12 @@ function initTbMain() {
   setDateRanges();
 }
 function showMainTbInput() {
-  const tbEditDiv = loadTbRecEditDivFromTemplate();
+  const tbEditDiv2 = loadTbRecEditDivFromTemplate2();
+  const tbEditDivHead = tbEditDiv2[0];
+  const tbEditDiv = tbEditDiv2[1];
   const tbEditParent = document.querySelector(".div1-left");
   removeAllChildNodes(tbEditParent);
+  tbEditParent.appendChild(tbEditDivHead);
   tbEditParent.appendChild(tbEditDiv);
   const settings = {
     container: tbEditDiv,

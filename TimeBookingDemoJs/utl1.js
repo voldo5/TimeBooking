@@ -103,6 +103,7 @@ function removeAllChildNodes(node) {
 }
 
 function isDateInRange(dateToTest, left, right) {
+  if (!dateToTest || dateToTest === "") return false;
   let dt = typeof dateToTest == "string" ? new Date(dateToTest) : dateToTest;
   let from = typeof left == "string" ? new Date(left) : left;
   let to = typeof right == "string" ? new Date(right) : right;

@@ -3,11 +3,10 @@
 // 1) all main: header, calendar, day list, paginator, new/edit/cancel buttons disableMainElements(true/false)
 //     call it after addTblRowClick, editTblRowClick, deleteTblRowClick
 //     but after delete, enable buttons, add, done, cancel
-// todo: introduce selection of corrected calendar row.
-// todo: add in header of editing componenet option: now we adding new record
-//      or editing existing record, show some mark, that day info is changed
-
 // 2) in add/edit tb record: done/cancel buttons disableEffTblAndCancelDoneButtons(true/false)
+// done: introduce selection of corrected calendar row.
+// done: add in header of editing componenet option: now we adding new record
+//      or editing existing record, show some mark, that day info is changed
 
 let dateRangesMonthly = [];
 const currentState = {
@@ -36,6 +35,7 @@ function initTbDRO() {
   dateRangesMonthly = buildDateRangesMonthly(dateRange.from, dateRange.to);
   showCalendarPage(1);
 }
+
 function buildDateRangesMonthly(dtFr, dtTo) {
   let lastDate = getLastDayOfMonth(dtFr);
   lastDate = lastDate >= dtTo ? dtTo : lastDate;
@@ -66,6 +66,7 @@ function showCalendarPage(page) {
     return;
   }
   showNavigator(page, dateRangesMonthly.length, showCalendarPage);
+  if (isDateInRange(currentState.date, dt.from, dt.to)) selectRowInCalendar();
 }
 function createCalendarTable(rowCount, colCount, dayRecords) {
   let t1 = document.getElementById("gridContTemplate");
@@ -133,6 +134,7 @@ function showTableWithTbRecordsOfDay() {
   const btnDetailsRow = currentState.daySummaryRow;
   const date = btnDetailsRow.children[0].innerText;
   currentState.date = date;
+  selectRowInCalendar();
   const totalDayEffort = btnDetailsRow.children[2].innerText;
   const dayRecs = loadDayBookings(date);
   // Get the container where the form components will be inserted
@@ -181,10 +183,17 @@ function editTblRowClick(event) {
   let rec = parent.tbRec;
   if (!rec) throw new Error("No record found in the clicked row");
   // open editor with record
-  const tbEditDiv = loadTbRecEditDivFromTemplate();
+  const tbEditDiv2 = loadTbRecEditDivFromTemplate2(
+    "Editing time-booking record..."
+  );
+  const tbEditDivHead = tbEditDiv2[0];
+  const tbEditDiv = tbEditDiv2[1];
+
   const tbEditParent = document.querySelector(".TimeBookingEdit");
   removeAllChildNodes(tbEditParent);
+  tbEditParent.appendChild(tbEditDivHead);
   tbEditParent.appendChild(tbEditDiv);
+
   const onTbRecUpdateSubmitClick = function (rec) {
     addTbRecordToTransactionList(rec, "update");
     updateRowInDayEffortTable(currentState.bookingRowTableBody, rec);
@@ -269,7 +278,7 @@ function cancelDayRecordsChange(event) {
 }
 
 function resetCurrentState() {
-  currentState.date = null;
+  //currentState.date = null;       // this date is used to show the currently selected calendar row
   currentState.daySummaryRow = null;
   currentState.dayEffortHeader = null;
   currentState.bookingRowTableBody = null;
@@ -283,9 +292,13 @@ function resetCurrentState() {
 
 function addTblRowClick(event) {
   disableMainElements(true);
-  const tbEditDiv = loadTbRecEditDivFromTemplate();
+  const tbEditDiv2 = loadTbRecEditDivFromTemplate2();
+  const tbEditDivHead = tbEditDiv2[0];
+  const tbEditDiv = tbEditDiv2[1];
+
   const tbEditParent = document.querySelector(".TimeBookingEdit");
   removeAllChildNodes(tbEditParent);
+  tbEditParent.appendChild(tbEditDivHead);
   tbEditParent.appendChild(tbEditDiv);
   const onTbRecSubmiClick = function (rec) {
     addTbRecordToTransactionList(rec);
@@ -315,21 +328,6 @@ function addTblRowClick(event) {
   tbEditDiv.tbEditor = new TBRecEditor(settings);
   tbEditDiv.scrollIntoView({ behavior: "smooth", block: "start" });
   return;
-
-  // todo: remove all obsolete...
-  const timeBookingRecEdit = document.querySelector(".TimeBookingEdit");
-  removeAllChildNodes(timeBookingRecEdit);
-  const tbEditFormTemplate = document.getElementById("editTBRecordTemplate");
-  const editFormDivCont = tbEditFormTemplate.content.cloneNode(true);
-  const editFormDiv = editFormDivCont.querySelector(".tbRecEdit-Div");
-  const btnSelectTask = editFormDiv.querySelector('button[name="btnTask"]');
-  btnSelectTask.onclick = selectTaskFromList;
-  timeBookingRecEdit.appendChild(editFormDiv);
-  timeBookingRecEdit.scrollIntoView({ behavior: "smooth", block: "start" });
-  // disable all upper buttons
-  currentState.isAdd = true;
-  // initialize controls
-  assignTbRecValuesToEdit(null, editFormDiv);
 }
 
 function addTbRecordToTransactionList(rec, trType = "add") {
@@ -384,21 +382,6 @@ function selectTaskFromList(event) {
 function onTaskSelectedInDRO(taskName) {
   const taskInput = document.querySelector('.tbRecEdit-Div input[name="task"]');
   taskInput.value = taskName;
-}
-
-// todo: obsolete, remove
-function assignTbRecValuesToEdit(rowElm, editFormDiv) {
-  // data are taked from last transaction, source record, or empty
-  const rec = getRecByRowElm(rowElm);
-  const listOfProjs = getProjectsNames();
-  const projSelect = editFormDiv.querySelector("#project");
-  addOptionsToSelect(projSelect, listOfProjs, rec.project);
-  const taskInput = editFormDiv.querySelector("#task");
-  taskInput.value = rec.task;
-  const effortInput = editFormDiv.querySelector("#effort");
-  effortInput.value = rec.effort;
-  const commentInput = editFormDiv.querySelector("#comment");
-  commentInput.innerText = rec.comment;
 }
 
 function getRecByRowElm(recId) {
@@ -589,4 +572,30 @@ function enableEffTblAndCancelDoneButtons() {
   const dayEffortHeader = document.querySelector(".dayEffortHeader");
   disableElement(dayEffortHeader, false);
   disableElement(currentState.bookingRowTableBody, false);
+}
+function selectRowInCalendar() {
+  if (!currentState.date) return;
+  currentState.daySummaryRow = findRowInCalendarByDate(currentState.date);
+  if (!currentState.daySummaryRow) return;
+  const parentDiv = document.getElementById("calendarId");
+  const selElm = currentState.daySummaryRow;
+  selElm.style.backgroundColor = "blue";
+  selElm.style.color = "white";
+  // unselect other rows
+  const allRows = parentDiv.querySelectorAll(".tbOverviewRow");
+  allRows.forEach((r) => {
+    if (r !== selElm) {
+      r.style.backgroundColor = "";
+      r.style.color = "";
+    }
+    return;
+  });
+}
+function findRowInCalendarByDate(date) {
+  const parentDiv = document.getElementById("calendarId");
+  const allRows = parentDiv.querySelectorAll(".tbOverviewRow");
+  for (let r of allRows) {
+    if (r.children[0].innerText == date) return r;
+  }
+  return null;
 }

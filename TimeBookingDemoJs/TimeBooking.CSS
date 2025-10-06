@@ -11,6 +11,13 @@
   display: block;
 }
 
+.BookingEditHeader {
+  font-weight: bold; /* Makes the text bold */
+  font-size: 1.2em; /* Slightly larger font size */
+  text-align: center; /* Centers the text horizontally */
+  margin-bottom: 10px; /* Optional: adds spacing above */
+}
+
 .div4TimeBookingEdit {
   display: grid;
   grid-template-columns: 90px 1fr 2fr;

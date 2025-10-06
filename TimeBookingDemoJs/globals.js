@@ -12,3 +12,11 @@ function loadTbRecEditDivFromTemplate() {
   const editFormDiv = editFormDivCont.querySelector(".div4TimeBookingEdit");
   return editFormDiv;
 }
+function loadTbRecEditDivFromTemplate2(headText) {
+  const tbEditFormTemplate = document.getElementById("editTBRecordTemplate");
+  const editFormDivCont = tbEditFormTemplate.content.cloneNode(true);
+  const editFormDivHead = editFormDivCont.querySelector(".BookingEditHeader");
+  if (headText) editFormDivHead.innerHTML = headText;
+  const editFormDiv = editFormDivCont.querySelector(".div4TimeBookingEdit");
+  return [editFormDivHead, editFormDiv];
+}
