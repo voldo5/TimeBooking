@@ -40,7 +40,7 @@ class BinaryTree {
         let current = binTree.root
         while (true) {
             if (current.key === nodeId) {
-                console.log(`Node with key ${nodeId} already exists`)
+                // console.log(`Node with key ${nodeId} already exists`)
                 return null
             } else if (current.key > newNode.key && current.left !== null) {
                 current = current.left
@@ -81,9 +81,9 @@ class BinaryTree {
 
     // findLeafRecursive
         if (root === null || keyOfNodeToFind === root.key) {
-            let output = `The Node ${keyOfNodeToFind} is`
-            output += root === null ? ` not found` : ` found`
-            console.log(output)
+            // let output = `The Node ${keyOfNodeToFind} is`
+            // output += root === null ? ` not found` : ` found`
+            // console.log(output)
             return root
         } else if (root.key > keyOfNodeToFind) {
             return this.findLeaf(root.left, keyOfNodeToFind)
