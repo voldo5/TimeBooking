@@ -1,0 +1,45 @@
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  padding: 20px;
+  background-color: #f6f6f6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 15%;
+  max-width: 250px;
+  min-width: 180px;
+  height: 100vh;
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+ul a {
+  display: block;
+  padding: 10px 15px;
+  font-weight: 500;
+  font-size: 18px;
+  color: rgb(28, 99, 162);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background-color: #e1e7eb;
+  cursor: pointer;
+  text-decoration: none;
+  transition: 0.5s;
+}
+
+ul a:hover {
+  background-color: #d8dee2;
+  border-radius: 12px;
+}
+
+.activeLink {
+  color: #ec6605;
+  background-color: #d8dee2;
+}
+
