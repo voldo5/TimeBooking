@@ -1,10 +1,11 @@
 import { NavLink } from "react-router-dom";
 import "./SideBar.css";
 
-function SideBar() {
+function SideBar({ username }) {
   return (
     <nav>
       <h2>Time Booking</h2>
+      <p>Welcome {username}</p>
       <ul>
         <li>
           <NavLink

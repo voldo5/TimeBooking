@@ -17,10 +17,16 @@ function PrivateRoute({ isLogged, children }) {
 
 function App() {
   const [isLogged, setIsLogged] = useState(false);
+  const [username, setUsername] = useState("");
   return (
     <Router>
-      {isLogged && <SideBar />}
-      <main style={{ marginLeft: isLogged ? "290px" : "0px" }}>
+      {isLogged && <SideBar username={username} />}
+      <main
+        style={{
+          marginLeft: isLogged ? "290px" : "0px",
+          padding: isLogged ? "20px" : "0px",
+        }}
+      >
         <Routes>
           <Route
             path="/"
@@ -40,7 +46,14 @@ function App() {
           />
           <Route
             path="/auth"
-            element={<AuthPage isLogged={isLogged} setIsLogged={setIsLogged} />}
+            element={
+              <AuthPage
+                isLogged={isLogged}
+                setIsLogged={setIsLogged}
+                username={username}
+                setUsername={setUsername}
+              />
+            }
           />
         </Routes>
       </main>

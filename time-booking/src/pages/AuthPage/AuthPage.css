@@ -1,0 +1,56 @@
+.authPage {
+  height: 100vh;
+  background: #0a253c;
+  background: linear-gradient(
+    0deg,
+    rgba(10, 37, 60, 1) 20%,
+    rgba(28, 99, 162, 1) 50%,
+    rgba(10, 37, 60, 1) 100%
+  );
+  display: flex;
+}
+
+.authConatainer {
+  background: whitesmoke;
+  width: 300px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 20px;
+  padding: 30px;
+}
+
+label {
+  display: block;
+}
+
+input{
+    font-size: 18px;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+
+input[type="submit"] {
+  width: 100%;
+  background-color: #1e9222;
+  color: white;
+  padding: 14px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 5px;
+  transition: 0.5s;
+  cursor: pointer;
+}
+
+input[type="submit"]:hover {
+  background-color: #19a220;
+  border-radius: 9px;
+}
