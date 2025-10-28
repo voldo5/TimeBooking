@@ -1,10 +1,9 @@
 .authPage {
   height: 100vh;
-  background: #0a253c;
   background: linear-gradient(
     0deg,
     rgba(10, 37, 60, 1) 20%,
-    rgba(28, 99, 162, 1) 50%,
+    rgb(20, 77, 128) 75%,
     rgba(10, 37, 60, 1) 100%
   );
   display: flex;
@@ -25,8 +24,8 @@ label {
   display: block;
 }
 
-input{
-    font-size: 18px;
+input {
+  font-size: 18px;
 }
 
 input[type="text"] {

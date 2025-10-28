@@ -5,10 +5,9 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
-import MainPage from "./pages/MainPage/MainPage";
-import DatePage from "./pages/DatePage/DatePage";
-import AuthPage from "./pages/AuthPage/AuthPage";
-import SideBar from "./components/SideBar/SideBar";
+import AuthPage from "@/pages/AuthPage/AuthPage";
+import SideBar from "@/components/SideBar/SideBar";
+import pages from "@/config/pages";
 import { useState } from "react";
 
 function PrivateRoute({ isLogged, children }) {
@@ -17,7 +16,7 @@ function PrivateRoute({ isLogged, children }) {
 
 function App() {
   const [isLogged, setIsLogged] = useState(false);
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState("Admin");
   return (
     <Router>
       {isLogged && <SideBar username={username} />}
@@ -28,22 +27,18 @@ function App() {
         }}
       >
         <Routes>
-          <Route
-            path="/"
-            element={
-              <PrivateRoute isLogged={isLogged}>
-                <MainPage />
-              </PrivateRoute>
-            }
-          />
-          <Route
-            path="/date"
-            element={
-              <PrivateRoute isLogged={isLogged}>
-                <DatePage />
-              </PrivateRoute>
-            }
-          />
+          {pages.map((page) => {
+            return (
+              <Route
+                path={page.path}
+                element={
+                  <PrivateRoute isLogged={isLogged}>
+                    {page.content}
+                  </PrivateRoute>
+                }
+              />
+            );
+          })}
           <Route
             path="/auth"
             element={

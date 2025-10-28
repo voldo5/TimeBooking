@@ -1,10 +1,11 @@
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { users } from "@/config/users";
 import "./AuthPage.css";
 
 function AuthPage({ isLogged, setIsLogged, username, setUsername }) {
   const navigate = useNavigate();
-  const [password, setPassword] = useState("");
+  const [password, setPassword] = useState("123");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -13,8 +14,17 @@ function AuthPage({ isLogged, setIsLogged, username, setUsername }) {
 
   function handleSubmit(e) {
     e.preventDefault();
+    const user = users.find((user) => {
+      return user.username === username && user.password === password;
+    });
+
     if (!username.trim() || !password.trim()) {
-      setError("All fields are required");
+      setError("All fields are required!!!");
+      return;
+    }
+
+    if (!user) {
+      setError("Wrong username or password!!!");
       return;
     }
     setError("");
@@ -31,12 +41,14 @@ function AuthPage({ isLogged, setIsLogged, username, setUsername }) {
           <input
             type="text"
             placeholder="Type username"
+            value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
           <label>Password:</label>
           <input
             type="text"
             placeholder="Type password"
+            value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
           {error && <div style={{ color: "red" }}>{error}</div>}

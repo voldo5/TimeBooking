@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import pages from "@config/pages";
 import "./SideBar.css";
 
 function SideBar({ username }) {
@@ -7,22 +8,20 @@ function SideBar({ username }) {
       <h2>Time Booking</h2>
       <p>Welcome {username}</p>
       <ul>
-        <li>
-          <NavLink
-            to="/"
-            className={({ isActive }) => (isActive ? "activeLink" : undefined)}
-          >
-            Main
-          </NavLink>
-        </li>
-        <li>
-          <NavLink
-            to="/date"
-            className={({ isActive }) => (isActive ? "activeLink" : undefined)}
-          >
-            Date Range
-          </NavLink>
-        </li>
+        {pages.map((page, index) => {
+          return (
+            <li key={index}>
+              <NavLink
+                to={page.path}
+                className={({ isActive }) =>
+                  isActive ? "activeLink" : undefined
+                }
+              >
+                {page.title}
+              </NavLink>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
