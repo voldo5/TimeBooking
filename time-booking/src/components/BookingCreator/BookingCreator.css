@@ -1,0 +1,52 @@
+h2 {
+  color: #1c63a2;
+}
+
+.bookingCreatorPage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+}
+
+.bookingCreatorContainer {
+  position: relative;
+  width: 500px;
+  margin: auto;
+  background: whitesmoke;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px;
+  font-size: 15px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  outline: none;
+}
+
+textarea {
+  width: 100%;
+  max-width: 100%;
+  height: 80px;
+  resize: none;
+  font-family: inherit;
+}
+
+textarea:focus,
+select:focus,
+input:focus {
+  border-color: #1c63a2;
+  box-shadow: 0 0 5px #1c63a28e;
+}

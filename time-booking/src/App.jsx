@@ -12,6 +12,7 @@ import { useState } from "react";
 
 function PrivateRoute({ isLogged, children }) {
   return isLogged ? children : <Navigate to="/auth" />;
+  
 }
 
 function App() {
