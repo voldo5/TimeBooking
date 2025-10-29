@@ -2,33 +2,57 @@ import { taskNames, projectNames } from "@config/dataForRecords";
 import { useState } from "react";
 import { getTodayDateString } from "@utils/generateDate";
 import CloseButton from "@components/CloseButton/CloseButton";
-import "./BookingCreator.css";
+import "./RecordForm.css";
 
-function BookingCreator({ setIsOpen }) {
-  const [date, setDate] = useState(`${getTodayDateString()}`);
-  const [effort, setEffort] = useState("");
-  const [project, setProject] = useState(`${projectNames[0]}`);
-  const [task, setTask] = useState(`${taskNames[0]}`);
-  const [comment, setComment] = useState("");
+function RecordForm({
+  isOpen,
+  setIsOpen,
+  initialData,
+  onClose,
+  onAdd,
+  onUpdate,
+}) {
+  const [date, setDate] = useState(initialData?.date || getTodayDateString());
+  const [effort, setEffort] = useState(initialData?.effort || 0);
+  const [project, setProject] = useState(
+    initialData?.project || projectNames[0]
+  );
+  const [task, setTask] = useState(initialData?.task || taskNames[0]);
+  const [comment, setComment] = useState(initialData?.comment || "");
   const [error, setError] = useState("");
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!date.trim() || !effort.trim() || !project.trim() || !task.trim()) {
+    if (!date || !Number(effort) > 0 || !project || !task) {
       setError("All fields are required!!!");
       return;
     }
 
-    setError("");
+    const record = {
+      date,
+      effort,
+      project,
+      task,
+      comment,
+      createdBy: "Admin",
+    };
+
+    if (initialData) {
+      onUpdate && onUpdate(record);
+    } else {
+      onAdd && onAdd(record);
+    }
+
     setIsOpen(false);
+    isOpen && onClose();
   }
 
   return (
-    <div className="bookingCreatorPage">
-      <div className="bookingCreatorContainer">
+    <div className="recordFormPage">
+      <div className="recordFormContainer">
         <h2>Create a new record</h2>
         <form onSubmit={handleSubmit}>
-          <label>Date:</label>
+          <label>*Date:</label>
           <input
             type="date"
             value={date}
@@ -37,7 +61,7 @@ function BookingCreator({ setIsOpen }) {
             }}
           />
 
-          <label>Project:</label>
+          <label>*Project:</label>
           <select
             name="projects"
             id="projects"
@@ -54,7 +78,7 @@ function BookingCreator({ setIsOpen }) {
             })}
           </select>
 
-          <label>Task:</label>
+          <label>*Task:</label>
           <select
             name="tasks"
             id="tasks"
@@ -71,7 +95,7 @@ function BookingCreator({ setIsOpen }) {
             })}
           </select>
 
-          <label>Effort:</label>
+          <label>*Effort:</label>
           <input
             type="number"
             value={effort}
@@ -97,4 +121,4 @@ function BookingCreator({ setIsOpen }) {
   );
 }
 
-export default BookingCreator;
+export default RecordForm;

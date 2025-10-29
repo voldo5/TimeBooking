@@ -11,6 +11,8 @@ nav {
   max-width: 250px;
   min-width: 180px;
   height: 100vh;
+  box-shadow: 3px 0px 10px #0000005b;
+  z-index: 5;
 }
 
 ul {
@@ -42,4 +44,3 @@ ul a:hover {
   color: #ec6605;
   background-color: #d8dee2;
 }
-

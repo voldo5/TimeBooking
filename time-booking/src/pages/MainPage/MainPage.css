@@ -1,4 +1,4 @@
-.bookingCreatorButton {
+.recordFormButton {
   position: absolute;
   right: 50px;
   top: 20px;
@@ -14,7 +14,7 @@
   transition: 0.3s;
 }
 
-.bookingCreatorButton:hover {
+.recordFormButton:hover {
   background-color: #19a220;
   border-radius: 30%;
 }
