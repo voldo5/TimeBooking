@@ -3,12 +3,12 @@ import DatePage from "@/pages/DatePage/DatePage";
 
 const pages = [
   {
-    content: <MainPage />,
+    content:  MainPage,
     path: "/",
     title: "Main",
   },
   {
-    content: <DatePage />,
+    content: DatePage ,
     path: "/date",
     title: "Date Range",
   },

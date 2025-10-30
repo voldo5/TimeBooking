@@ -2,10 +2,12 @@ import { taskNames, projectNames } from "@config/dataForRecords";
 import { useState } from "react";
 import { getTodayDateString } from "@utils/generateDate";
 import CloseButton from "@components/CloseButton/CloseButton";
+import { generateID } from "@utils/generateId";
 import "./RecordForm.css";
 
 function RecordForm({
   isOpen,
+  username,
   setIsOpen,
   initialData,
   onClose,
@@ -18,7 +20,11 @@ function RecordForm({
     initialData?.project || projectNames[0]
   );
   const [task, setTask] = useState(initialData?.task || taskNames[0]);
-  const [comment, setComment] = useState(initialData?.comment || "");
+  const bookingId = initialData?.bookingId || generateID();
+  const [comment, setComment] = useState(
+    initialData?.comment || `comment to booking ${bookingId}`
+  );
+
   const [error, setError] = useState("");
 
   function handleSubmit(e) {
@@ -34,7 +40,8 @@ function RecordForm({
       project,
       task,
       comment,
-      createdBy: "Admin",
+      createdBy: username,
+      bookingId: bookingId,
     };
 
     if (initialData) {
@@ -50,7 +57,8 @@ function RecordForm({
   return (
     <div className="recordFormPage">
       <div className="recordFormContainer">
-        <h2>Create a new record</h2>
+        {initialData ? <h2>Edit record</h2> : <h2>Create a new record</h2>}
+
         <form onSubmit={handleSubmit}>
           <label>*Date:</label>
           <input

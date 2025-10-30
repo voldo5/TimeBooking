@@ -17,6 +17,7 @@ export default defineConfig({
       '@pages': path.resolve(__dirname, 'src/pages'),
       '@config': path.resolve(__dirname, 'src/config'),
       '@utils': path.resolve(__dirname, 'src/utils'),
+      '@assets': path.resolve(__dirname, 'src/assets'),
     }
   },
   server: {

@@ -44,3 +44,17 @@ ul a:hover {
   color: #ec6605;
   background-color: #d8dee2;
 }
+
+.exitIcon {
+  fill: rgb(28, 99, 162);
+  cursor: pointer;
+  position: absolute;
+  right: 15px;
+  top: 25px;
+  transition: color 0.3s, right 0.3s ;
+}
+
+.exitIcon:hover {
+  fill: rgb(176, 42, 42);
+  right: 13px;
+}

@@ -3,13 +3,16 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   flexRender,
+  getFilteredRowModel,
 } from "@tanstack/react-table";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import TopArrowIcon from "@assets/TopArrowIcon";
+import BottomArrowIcon from "@assets/BottomArrowIcon";
 import "./BookingTable.css";
 
-function BookingTable({ data, setData, openEditor }) {
-  function deleteRecord(deletedRecord) {
-    setData((data) => data.filter((rec, index) => index !== deletedRecord));
+function BookingTable({ data, setData, openEditor, filters }) {
+  function deleteRecord(deletedRecordID) {
+    setData((data) => data.filter((rec, index) => index !== deletedRecordID));
   }
 
   const [sorting, setSorting] = useState([]);
@@ -31,10 +34,12 @@ function BookingTable({ data, setData, openEditor }) {
     {
       accessorKey: "effort",
       header: "Effort",
+      size: 70,
     },
     {
       accessorKey: "comment",
       header: "Comment",
+      size: 300,
     },
     {
       accessorKey: "createdBy",
@@ -44,7 +49,7 @@ function BookingTable({ data, setData, openEditor }) {
       id: "command",
       header: "Command",
       cell: ({ row }) => (
-        <div className="recButtons">
+        <div className="comButtons">
           <button
             className="editButton"
             onClick={() => openEditor(row.original)}
@@ -62,18 +67,41 @@ function BookingTable({ data, setData, openEditor }) {
     },
   ];
 
+  const columnFilters = useMemo(
+    () => [
+      { id: "project", value: filters.project || "" },
+      { id: "task", value: filters.task || "" },
+      { id: "effort", value: filters.effort || "" },
+      { id: "comment", value: filters.comment || "" },
+      { id: "createdBy", value: filters.createdBy || "" },
+      { id: "date", value: filters.date || "" },
+    ],
+    [
+      filters.project,
+      filters.task,
+      filters.effort,
+      filters.comment,
+      filters.createdBy,
+      filters.date,
+    ]
+  );
+
   const table = useReactTable({
     data,
     columns,
-    state: { sorting },
+    state: {
+      sorting,
+      columnFilters,
+    },
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
     debugTable: false,
   });
 
   return (
-    <div className="table-container">
+    <div className="tableContainer">
       <table className="table">
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -92,19 +120,20 @@ function BookingTable({ data, setData, openEditor }) {
                         : undefined
                     }
                   >
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext()
-                    )}
-                    {canSort && (
-                      <span className="sort-indicator">
-                        {sortDirection === "asc"
-                          ? "🔼"
-                          : sortDirection === "desc"
-                          ? "🔽"
-                          : ""}
-                      </span>
-                    )}
+                    <span className="titleContainer">
+                      {flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
+                      {canSort &&
+                        (sortDirection === "asc" ? (
+                          <TopArrowIcon className="sortIndicator" />
+                        ) : sortDirection === "desc" ? (
+                          <BottomArrowIcon className="sortIndicator" />
+                        ) : (
+                          ""
+                        ))}
+                    </span>
                   </th>
                 );
               })}
@@ -115,12 +144,6 @@ function BookingTable({ data, setData, openEditor }) {
           {table.getRowModel().rows.map((row) => (
             <tr key={row.id}>
               {row.getVisibleCells().map((cell) => {
-                if (
-                  cell.column.columnDef.meta?.hideOnMobile &&
-                  window.innerWidth < 600
-                ) {
-                  return null;
-                }
                 return (
                   <td key={cell.id}>
                     {flexRender(

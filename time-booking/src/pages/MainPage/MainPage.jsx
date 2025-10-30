@@ -1,13 +1,13 @@
 import RecordForm from "@components/RecordForm/RecordForm";
 import BookingTable from "@components/BookingTable/BookingTable";
+import FilterPanel from "@components/FilterPanel/FilterPanel";
 import { useState } from "react";
-import { generateRecords } from "@utils/generateRecords";
 import "./MainPage.css";
 
-function MainPage() {
-  const [data, setData] = useState(generateRecords(50, "Admin"));
+function MainPage({ username, data, setData }) {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
+  const [filters, setFilters] = useState({});
 
   function openCreator() {
     setEditingRecord(null);
@@ -25,24 +25,26 @@ function MainPage() {
   }
 
   function addRecord(newRecord) {
-    setData((data) => [...data, newRecord]);
+    setData((data) => [newRecord, ...data]);
   }
 
   function updateRecord(updatedRecord) {
     setData((data) =>
       data.map((rec) =>
-        rec.comment === updatedRecord.comment ? updatedRecord : rec
+        rec.bookingId === updatedRecord.bookingId ? updatedRecord : rec
       )
     );
   }
 
   return (
-    <div className="mainConatiner">
+    <div className="mainContainer">
       <h1>Main Page</h1>
+      <FilterPanel filters={filters} setFilters={setFilters} />
       <BookingTable
         data={data}
         setData={setData}
         openEditor={openEditorWithRecord}
+        filters={filters}
       />
       <button onClick={openCreator} className="recordFormButton">
         +
@@ -50,6 +52,7 @@ function MainPage() {
       {creatorOpen && (
         <RecordForm
           isOpen={creatorOpen}
+          username={username}
           setIsOpen={setCreatorOpen}
           initialData={editingRecord}
           onClose={closeCreator}

@@ -1,12 +1,18 @@
 import { NavLink } from "react-router-dom";
+import ExitIcon from '@assets/ExitIcon'
 import pages from "@config/pages";
 import "./SideBar.css";
 
-function SideBar({ username }) {
+
+
+function SideBar({ username, isLogged, setIsLogged }) {
   return (
     <nav>
       <h2>Time Booking</h2>
       <p>Welcome {username}</p>
+      <span onClick={()=> setIsLogged(!isLogged)}>
+      <ExitIcon className={"exitIcon"} size={25} />
+      </span>
       <ul>
         {pages.map((page, index) => {
           return (

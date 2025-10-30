@@ -1,24 +1,22 @@
-.table-container {
-  /* height: 100vb; */
+.tableContainer {
   overflow-x: auto;
   overflow-y: auto;
   margin-top: 20px;
 }
 
-.recButtons {
+.comButtons {
   display: flex;
   justify-content: flex-start;
   gap: 10px;
 }
 
-.recButtons button {
+.comButtons button {
   font-family: inherit;
   padding: 0px 15px;
   border: 1px solid transparent;
   border-radius: 5px;
   font-size: 18px;
   cursor: pointer;
-
   color: whitesmoke;
   font-weight: 600;
   transition: 0.3s;
@@ -48,22 +46,28 @@
 }
 
 .table thead tr {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background-color: white;
-  border-bottom: 1px solid transparent;
-  box-shadow: 0px 0px 10px #1c63a28e;
   color: #1c63a2;
+  border-bottom-right-radius: 20px;
+  border-bottom-left-radius: 20px;
+  box-shadow: 0px 5px 5px -3px #1c63a2;
+  color: #1c63a2;
+}
+
+.titleContainer {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 7px;
 }
 
 .table th {
   padding: 8px 5px;
   text-align: left;
-  font-weight: bold;
   cursor: pointer;
-  user-select: none;
 }
+
+.table th:first-child{
+  padding-left: 20px;
+} 
 
 .table tbody tr {
   border-bottom: 1px solid #ccc;
@@ -73,7 +77,6 @@
   padding: 15px 5px;
 }
 
-.sort-indicator {
-  margin-left: 5px;
-  font-size: 0.8em;
+.sortIndicator {
+  fill: rgb(28, 99, 162);
 }
