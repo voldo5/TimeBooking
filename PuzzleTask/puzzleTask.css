@@ -1,0 +1,11 @@
+#taskInput {
+  border: 1px solid black;
+  border-radius: 5px;
+  width: 80%;
+  padding: 10px;
+}
+
+#submitButton {
+  cursor: pointer;
+  width: 30%;
+}
