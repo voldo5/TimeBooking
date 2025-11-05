@@ -45,3 +45,17 @@
 .filterPanel input::placeholder {
   opacity: 1;
 }
+
+.filterPanel input:disabled {
+  cursor: not-allowed;
+  color: rgba(0, 0, 0, 0.6) !important;
+}
+
+.filterPanel input:disabled:hover {
+  border: 3px solid #1c63a26e;
+  border-radius: 8px;
+}
+
+.filterPanel select option {
+  color: black;
+}

@@ -7,7 +7,7 @@ import "./RecordForm.css";
 
 function RecordForm({
   isOpen,
-  username,
+  user,
   setIsOpen,
   initialData,
   onClose,
@@ -40,7 +40,7 @@ function RecordForm({
       project,
       task,
       comment,
-      createdBy: username,
+      createdBy: user.username,
       bookingId: bookingId,
     };
 

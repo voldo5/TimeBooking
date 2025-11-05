@@ -17,13 +17,13 @@ function PrivateRoute({ isLogged, children }) {
 
 function App() {
   const [isLogged, setIsLogged] = useState(false);
-  const [username, setUsername] = useState("Admin");
+  const [user, setUser] = useState("Admin");
   const [data, setData] = useState(generateRecords(30, "Admin"));
   return (
     <Router>
       {isLogged && (
         <SideBar
-          username={username}
+          user={user}
           isLogged={isLogged}
           setIsLogged={setIsLogged}
         />
@@ -41,11 +41,7 @@ function App() {
                 path={Page.path}
                 element={
                   <PrivateRoute isLogged={isLogged}>
-                    <Page.content
-                      username={username}
-                      data={data}
-                      setData={setData}
-                    />
+                    <Page.content user={user} data={data} setData={setData} />
                   </PrivateRoute>
                 }
               />
@@ -57,8 +53,7 @@ function App() {
               <AuthPage
                 isLogged={isLogged}
                 setIsLogged={setIsLogged}
-                username={username}
-                setUsername={setUsername}
+                setUser={setUser}
               />
             }
           />

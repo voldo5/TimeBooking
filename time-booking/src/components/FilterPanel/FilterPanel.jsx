@@ -1,14 +1,30 @@
 import { projectNames, taskNames } from "@config/dataForRecords";
+import { roles } from "@config/roles";
+import { useEffect } from "react";
 import "./FilterPanel.css";
 
-function FilterPanel({ filters, setFilters }) {
+function FilterPanel({ filters, setFilters, user }) {
+  useEffect(() => {
+    if (user.role !== roles.admin) {
+      setFilters((filters) => ({ ...filters, createdBy: user.username }));
+    }
+  }, [user.role, user.username, setFilters]);
+
   return (
     <div className="filterPanel">
       <input
         type="date"
-        value={filters.date || ""}
+        value={filters.fromDate || ""}
         onChange={(e) =>
-          setFilters((filters) => ({ ...filters, date: e.target.value }))
+          setFilters((filters) => ({ ...filters, fromDate: e.target.value }))
+        }
+        style={{ color: filters.date ? "black" : "rgba(0, 0, 0, 0.6)" }}
+      />
+      <input
+        type="date"
+        value={filters.toDate || ""}
+        onChange={(e) =>
+          setFilters((filters) => ({ ...filters, toDate: e.target.value }))
         }
         style={{ color: filters.date ? "black" : "rgba(0, 0, 0, 0.6)" }}
       />
@@ -45,10 +61,13 @@ function FilterPanel({ filters, setFilters }) {
       <input
         type="text"
         placeholder="Created By"
-        value={filters.createdBy || ""}
-        onChange={(e) =>
-          setFilters((filters) => ({ ...filters, createdBy: e.target.value }))
+        value={
+          user.role === roles.admin ? filters.createdBy || "" : user.username
         }
+        onChange={(e) => {
+          setFilters((filters) => ({ ...filters, createdBy: e.target.value }));
+        }}
+        disabled={user.role === roles.admin ? false : true}
         style={{ color: filters.createdBy ? "black" : "rgba(0, 0, 0, 0.6)" }}
       />
 
@@ -73,10 +92,11 @@ function FilterPanel({ filters, setFilters }) {
       <span
         onClick={() =>
           setFilters(() => ({
-            date: "",
+            fromDate: "",
+            toDate: "",
             project: "",
             task: "",
-            createdBy: "",
+            createdBy: user.role === roles.admin ? "" : user.username,
           }))
         }
         className="resetButton"

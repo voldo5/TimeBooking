@@ -1,13 +1,76 @@
 import RecordForm from "@components/RecordForm/RecordForm";
-import BookingTable from "@components/BookingTable/BookingTable";
+import Table from "@/components/Table/Table";
 import FilterPanel from "@components/FilterPanel/FilterPanel";
+// import { taskNames, projectNames } from "@config/dataForRecords";
 import { useState } from "react";
 import "./MainPage.css";
 
-function MainPage({ username, data, setData }) {
+function MainPage({ user, data, setData }) {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [filters, setFilters] = useState({});
+
+  const columns = [
+    {
+      accessorKey: "date",
+      header: "Date",
+      size: 100,
+      filterFn: (row, columnId, filterValue) => {
+        const { from, to } = filterValue || {};
+
+        if (!from && !to) return true;
+
+        const rowDate = new Date(row.getValue(columnId));
+
+        if (from && rowDate < new Date(from)) return false;
+        if (to && rowDate > new Date(to)) return false;
+
+        return true;
+      },
+    },
+    {
+      accessorKey: "project",
+      header: "Project",
+    },
+    {
+      accessorKey: "task",
+      header: "Task",
+    },
+    {
+      accessorKey: "effort",
+      header: "Effort",
+      size: 70,
+    },
+    {
+      accessorKey: "comment",
+      header: "Comment",
+      size: 300,
+    },
+    {
+      accessorKey: "createdBy",
+      header: "CreatedBy",
+    },
+    {
+      id: "command",
+      header: "Command",
+      cell: ({ row }) => (
+        <div className="comButtons">
+          <button
+            className="editButton"
+            onClick={() => openEditorWithRecord(row.original)}
+          >
+            Edit
+          </button>
+          <button
+            className="deleteButton"
+            onClick={() => deleteRecord(row.index)}
+          >
+            Delete
+          </button>
+        </div>
+      ),
+    },
+  ];
 
   function openCreator() {
     setEditingRecord(null);
@@ -36,23 +99,22 @@ function MainPage({ username, data, setData }) {
     );
   }
 
+  function deleteRecord(deletedRecordID) {
+    setData((data) => data.filter((rec, index) => index !== deletedRecordID));
+  }
+
   return (
     <div className="mainContainer">
       <h1>Main Page</h1>
-      <FilterPanel filters={filters} setFilters={setFilters} />
-      <BookingTable
-        data={data}
-        setData={setData}
-        openEditor={openEditorWithRecord}
-        filters={filters}
-      />
+      <FilterPanel filters={filters} setFilters={setFilters} user={user} />
+      <Table data={data} columns={columns} filters={filters} />
       <button onClick={openCreator} className="recordFormButton">
         +
       </button>
       {creatorOpen && (
         <RecordForm
           isOpen={creatorOpen}
-          username={username}
+          user={user}
           setIsOpen={setCreatorOpen}
           initialData={editingRecord}
           onClose={closeCreator}

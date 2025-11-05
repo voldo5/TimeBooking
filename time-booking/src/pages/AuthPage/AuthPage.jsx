@@ -3,9 +3,10 @@ import { useState, useEffect } from "react";
 import { users } from "@/config/users";
 import "./AuthPage.css";
 
-function AuthPage({ isLogged, setIsLogged, username, setUsername }) {
+function AuthPage({ isLogged, setIsLogged, setUser }) {
   const navigate = useNavigate();
   const [password, setPassword] = useState("123");
+  const [userName, setUserName] = useState("Admin");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -15,10 +16,10 @@ function AuthPage({ isLogged, setIsLogged, username, setUsername }) {
   function handleSubmit(e) {
     e.preventDefault();
     const user = users.find((user) => {
-      return user.username === username && user.password === password;
+      return user.username === userName && user.password === password;
     });
 
-    if (!username.trim() || !password.trim()) {
+    if (!userName.trim() || !password.trim()) {
       setError("All fields are required!!!");
       return;
     }
@@ -27,6 +28,8 @@ function AuthPage({ isLogged, setIsLogged, username, setUsername }) {
       setError("Wrong username or password!!!");
       return;
     }
+
+    setUser(user);
     setError("");
     setIsLogged(true);
   }
@@ -35,14 +38,13 @@ function AuthPage({ isLogged, setIsLogged, username, setUsername }) {
     <div className="authPage">
       <div className="authConatainer">
         <h1> Login</h1>
-        {/* {String(isLogged)} */}
         <form onSubmit={handleSubmit}>
           <label>Username:</label>
           <input
             type="text"
             placeholder="Type username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            value={userName}
+            onChange={(e) => setUserName(e.target.value)}
           />
           <label>Password:</label>
           <input
