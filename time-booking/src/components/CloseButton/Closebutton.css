@@ -5,13 +5,14 @@
   cursor: pointer;
   font-size: 20px;
   background: rgb(218, 80, 80);
-  padding: 5px;
+  padding: 5px 10px;
   border-radius: 5px;
   transition: 0.3s;
   color: white;
 }
 
 
+
 .closeIcon:hover {
-    background: rgb(165, 42, 42);
+  background: rgb(165, 42, 42);
 }

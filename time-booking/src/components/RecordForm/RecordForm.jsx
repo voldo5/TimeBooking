@@ -1,6 +1,4 @@
-import { taskNames, projectNames } from "@config/dataForRecords";
 import { useState } from "react";
-import { getTodayDateString } from "@utils/generateDate";
 import CloseButton from "@components/CloseButton/CloseButton";
 import { generateID } from "@utils/generateId";
 import "./RecordForm.css";
@@ -13,35 +11,93 @@ function RecordForm({
   onClose,
   onAdd,
   onUpdate,
+  config,
 }) {
-  const [date, setDate] = useState(initialData?.date || getTodayDateString());
-  const [effort, setEffort] = useState(initialData?.effort || 0);
-  const [project, setProject] = useState(
-    initialData?.project || projectNames[0]
-  );
-  const [task, setTask] = useState(initialData?.task || taskNames[0]);
-  const bookingId = initialData?.bookingId || generateID();
-  const [comment, setComment] = useState(
-    initialData?.comment || `comment to booking ${bookingId}`
-  );
+  const recordId = initialData?.recordId || generateID();
 
+  const [formValues, setFromValues] = useState(() => {
+    const initial = {};
+    config.fields.forEach((field) => {
+      if (field.name === "comment" && !initialData?.[field.name]) {
+        initial[field.name] = `comment to booking ${recordId}`;
+      } else {
+        initial[field.name] = initialData?.[field.name] ?? field.defaultValue;
+      }
+    });
+
+    return initial;
+  });
   const [error, setError] = useState("");
+
+  function handleChange(fieldName, value) {
+    setFromValues((prev) => ({
+      ...prev,
+      [fieldName]: value,
+    }));
+  }
+
+  function renderField(field) {
+    if (field.type === "date" || field.type === "number") {
+      return (
+        <input
+          type={field.type}
+          value={formValues[field.name]}
+          onChange={(e) => handleChange(field.name, e.target.value)}
+        />
+      );
+    } else if (field.type === "select") {
+      return (
+        <select
+          value={formValues[field.name]}
+          onChange={(e) => handleChange(field.name, e.target.value)}
+        >
+          {field.options.map((option, index) => (
+            <option value={option} key={index}>
+              {option}
+            </option>
+          ))}
+        </select>
+      );
+    } else if (field.type === "textarea") {
+      return (
+        <textarea
+          value={formValues[field.name]}
+          onChange={(e) => handleChange(field.name, e.target.value)}
+        />
+      );
+    }
+
+    return null;
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!date || !Number(effort) > 0 || !project || !task) {
-      setError("All fields are required!!!");
+
+    function validateForm() {
+      for (const field of config.fields) {
+        if (field.required && !formValues[field.name]) {
+          return `${field.label} is required!`;
+        } else if (
+          field.required &&
+          field.type === "number" &&
+          !Number(formValues[field.name]) > 0
+        ) {
+          return `${field.label} must be more than 0!`;
+        }
+      }
+      return null;
+    }
+
+    const validationError = validateForm();
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
     const record = {
-      date,
-      effort,
-      project,
-      task,
-      comment,
+      ...formValues,
       createdBy: user.username,
-      bookingId: bookingId,
+      recordId: initialData?.recordId || recordId,
     };
 
     if (initialData) {
@@ -57,72 +113,23 @@ function RecordForm({
   return (
     <div className="recordFormPage">
       <div className="recordFormContainer">
-        {initialData ? <h2>Edit record</h2> : <h2>Create a new record</h2>}
+        <h2>{initialData ? config.title.edit : config.title.create}</h2>
 
         <form onSubmit={handleSubmit}>
-          <label>*Date:</label>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => {
-              setDate(e.target.value);
-            }}
-          />
-
-          <label>*Project:</label>
-          <select
-            name="projects"
-            id="projects"
-            onChange={(e) => {
-              setProject(e.target.value);
-            }}
-          >
-            {projectNames.map((project, index) => {
-              return (
-                <option value={project} key={index}>
-                  {project}
-                </option>
-              );
-            })}
-          </select>
-
-          <label>*Task:</label>
-          <select
-            name="tasks"
-            id="tasks"
-            onChange={(e) => {
-              setTask(e.target.value);
-            }}
-          >
-            {taskNames.map((task, index) => {
-              return (
-                <option value={task} key={index}>
-                  {task}
-                </option>
-              );
-            })}
-          </select>
-
-          <label>*Effort:</label>
-          <input
-            type="number"
-            value={effort}
-            onChange={(e) => {
-              setEffort(e.target.value);
-            }}
-          />
-
-          <label>Comment:</label>
-          <textarea
-            name="сomment"
-            id="сomment"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-          ></textarea>
+          {config.fields.map((field) => (
+            <div key={field.name}>
+              <label>
+                {field.required && "*"}
+                {field.label}:
+              </label>
+              {renderField(field)}
+            </div>
+          ))}
 
           {error && <div style={{ color: "red" }}>{error}</div>}
           <input type="submit" value="Submit" />
         </form>
+
         <CloseButton setIsOpen={setIsOpen} />
       </div>
     </div>

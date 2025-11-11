@@ -11,8 +11,8 @@ export function generateRecord(username) {
     const project = projectNames[getRandomIntFromTo(0, projectNames.length - 1)];
     const task = taskNames[getRandomIntFromTo(0, taskNames.length - 1)];
     const effort = getRandomIntFromTo(1, 8);
-    const bookingId = generateID();
-    const comment = `comment to booking ${bookingId}`;
+    const recordId = generateID();
+    const comment = `comment to record ${recordId}`;
 
     return {
         date,
@@ -21,7 +21,7 @@ export function generateRecord(username) {
         effort,
         createdBy: username,
         comment,
-        bookingId
+        recordId
     };
 }
 

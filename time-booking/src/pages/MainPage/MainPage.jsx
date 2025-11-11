@@ -1,7 +1,8 @@
 import RecordForm from "@components/RecordForm/RecordForm";
 import Table from "@/components/Table/Table";
 import FilterPanel from "@components/FilterPanel/FilterPanel";
-// import { taskNames, projectNames } from "@config/dataForRecords";
+import { taskNames, projectNames } from "@config/dataForRecords";
+import { getTodayDateString } from "@utils/generateDate";
 import { useState } from "react";
 import "./MainPage.css";
 
@@ -72,6 +73,52 @@ function MainPage({ user, data, setData }) {
     },
   ];
 
+  const recordFormConfig = {
+    fields: [
+      {
+        name: "date",
+        label: "Date",
+        type: "date",
+        required: true,
+        defaultValue: getTodayDateString(),
+      },
+      {
+        name: "project",
+        label: "Project",
+        type: "select",
+        options: projectNames,
+        required: true,
+        defaultValue: projectNames[0],
+      },
+      {
+        name: "task",
+        label: "Task",
+        type: "select",
+        options: taskNames,
+        required: true,
+        defaultValue: taskNames[0],
+      },
+      {
+        name: "effort",
+        label: "Effort",
+        type: "number",
+        required: true,
+        defaultValue: 0,
+      },
+      {
+        name: "comment",
+        label: "Comment",
+        type: "textarea",
+        required: false,
+        defaultValue: "",
+      },
+    ],
+    title: {
+      create: "Create a new record",
+      edit: "Edit record",
+    },
+  };
+
   function openCreator() {
     setEditingRecord(null);
     setCreatorOpen(true);
@@ -94,7 +141,7 @@ function MainPage({ user, data, setData }) {
   function updateRecord(updatedRecord) {
     setData((data) =>
       data.map((rec) =>
-        rec.bookingId === updatedRecord.bookingId ? updatedRecord : rec
+        rec.recordId === updatedRecord.recordId ? updatedRecord : rec
       )
     );
   }
@@ -120,6 +167,7 @@ function MainPage({ user, data, setData }) {
           onClose={closeCreator}
           onAdd={addRecord}
           onUpdate={updateRecord}
+          config={recordFormConfig}
         />
       )}
     </div>

@@ -1,5 +1,6 @@
-h2 {
+.recordFormContainer h2 {
   color: #1c63a2;
+  margin-bottom: 10px;
 }
 
 .recordFormPage {
@@ -22,6 +23,10 @@ h2 {
   border: 1px solid transparent;
   border-radius: 10px;
   z-index: 10;
+}
+
+.recordFormContainer label{
+  margin-left: 5px;
 }
 
 input,
