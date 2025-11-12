@@ -1,9 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { users } from "@/config/users";
+// import { users } from "@/config/users";
 import "./AuthPage.css";
 
-function AuthPage({ isLogged, setIsLogged, setUser }) {
+function AuthPage({ isLogged, setIsLogged, setUser, users }) {
   const navigate = useNavigate();
   const [password, setPassword] = useState("123");
   const [userName, setUserName] = useState("Admin");

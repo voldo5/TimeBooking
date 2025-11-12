@@ -4,7 +4,6 @@ import { generateID } from "@utils/generateId";
 import "./RecordForm.css";
 
 function RecordForm({
-  isOpen,
   user,
   setIsOpen,
   initialData,
@@ -12,6 +11,7 @@ function RecordForm({
   onAdd,
   onUpdate,
   config,
+  users,
 }) {
   const recordId = initialData?.recordId || generateID();
 
@@ -37,7 +37,11 @@ function RecordForm({
   }
 
   function renderField(field) {
-    if (field.type === "date" || field.type === "number") {
+    if (
+      field.type === "date" ||
+      field.type === "number" ||
+      field.type === "text"
+    ) {
       return (
         <input
           type={field.type}
@@ -94,20 +98,27 @@ function RecordForm({
       return;
     }
 
-    const record = {
-      ...formValues,
-      createdBy: user.username,
-      recordId: initialData?.recordId || recordId,
-    };
+    let record;
+
+    config.page === "Main"
+      ? (record = {
+          ...formValues,
+          createdBy: user.username,
+          recordId: initialData?.recordId || recordId,
+        })
+      : (record = {
+          id: initialData?.id || Math.max(...users.map((user) => user.id)) + 1,
+          ...formValues,
+        });
 
     if (initialData) {
-      onUpdate && onUpdate(record);
+      onUpdate(record);
     } else {
-      onAdd && onAdd(record);
+      onAdd(record);
     }
 
     setIsOpen(false);
-    isOpen && onClose();
+    onClose();
   }
 
   return (

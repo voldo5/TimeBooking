@@ -6,7 +6,7 @@ import "./SideBar.css";
 
 function SideBar({ user, isLogged, setIsLogged }) {
   return (
-    <nav>
+    <nav className="sideBarConatiner">
       <h2>Time Booking</h2>
       <p>Welcome {user.username}</p>
       <span onClick={() => setIsLogged(!isLogged)}>

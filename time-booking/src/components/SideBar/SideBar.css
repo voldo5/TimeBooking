@@ -1,4 +1,4 @@
-nav {
+.sideBarConatiner {
   position: fixed;
   top: 0;
   left: 0;
@@ -15,13 +15,17 @@ nav {
   z-index: 5;
 }
 
-ul {
+.sideBarConatiner h2 {
+  color: #1c63a2;
+}
+
+.sideBarConatiner ul {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-ul a {
+.sideBarConatiner ul a {
   display: block;
   padding: 10px 15px;
   font-weight: 500;
@@ -35,26 +39,26 @@ ul a {
   transition: 0.5s;
 }
 
-ul a:hover {
+.sideBarConatiner ul a:hover {
   background-color: #d8dee2;
   border-radius: 12px;
 }
 
-.activeLink {
+.sideBarConatiner .activeLink {
   color: #ec6605;
   background-color: #d8dee2;
 }
 
-.exitIcon {
+.sideBarConatiner .exitIcon {
   fill: rgb(28, 99, 162);
   cursor: pointer;
   position: absolute;
   right: 15px;
   top: 25px;
-  transition: color 0.3s, right 0.3s ;
+  transition: color 0.3s, right 0.3s;
 }
 
-.exitIcon:hover {
+.sideBarConatiner .exitIcon:hover {
   fill: rgb(176, 42, 42);
   right: 13px;
 }

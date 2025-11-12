@@ -22,28 +22,31 @@ function Table({ data, filters, columns }) {
     //   { id: "createdBy", value: filters.createdBy || "" },
     //   { id: "date", value: filters.date || "" },
     // ],
+    if (filters) {
+      const regularFilter = Object.entries(filters)
+        .filter(([id]) => id !== "fromDate" && id !== "toDate")
+        .map(([id, value]) => ({
+          id: id || "",
+          value: value || "",
+        }));
 
-    const regularFilter = Object.entries(filters)
-      .filter(([id]) => id !== "fromDate" && id !== "toDate")
-      .map(([id, value]) => ({
-        id: id || "",
-        value: value || "",
-      }));
-
-    const dateFilter =
-      filters.fromDate || filters.toDate
-        ? [
-            {
-              id: "date",
-              value: {
-                from: filters.fromDate,
-                to: filters.toDate,
+      const dateFilter =
+        filters.fromDate || filters.toDate
+          ? [
+              {
+                id: "date",
+                value: {
+                  from: filters.fromDate,
+                  to: filters.toDate,
+                },
               },
-            },
-          ]
-        : [];
+            ]
+          : [];
 
-    return [...regularFilter, ...dateFilter];
+      return [...regularFilter, ...dateFilter];
+    } else {
+      return { id: "", value: "" };
+    }
   }, [filters]);
 
   const table = useReactTable({

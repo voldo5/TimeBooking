@@ -25,14 +25,15 @@
   z-index: 10;
 }
 
-.recordFormContainer label{
+.recordFormContainer label {
   margin-left: 5px;
 }
 
-input,
-select,
-textarea {
+.recordFormContainer input,
+.recordFormContainer select,
+.recordFormContainer textarea {
   width: 100%;
+  height: 40px;
   box-sizing: border-box;
   padding: 5px;
   font-size: 15px;
@@ -43,7 +44,7 @@ textarea {
   outline: none;
 }
 
-textarea {
+.recordFormContainer textarea {
   width: 100%;
   max-width: 100%;
   height: 80px;
@@ -51,14 +52,14 @@ textarea {
   font-family: inherit;
 }
 
-textarea:focus,
-select:focus,
-input:focus {
+.recordFormContainer textarea:focus,
+.recordFormContainer select:focus,
+.recordFormContainer input:focus {
   border-color: #1c63a2;
   box-shadow: 0 0 5px #1c63a28e;
 }
 
-input[type="number"],
-textarea {
+.recordFormContainer input[type="number"],
+.recordFormContainer textarea {
   cursor: text;
 }
