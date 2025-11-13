@@ -1,0 +1,158 @@
+.day-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  background-color: #006edc;
+  border-radius: 5px;
+  padding: 5px;
+  color: white;
+  font-weight: 700;
+}
+
+/* Календарь */
+.calendarContainer {
+  display: flex;
+  flex-direction: column;
+  margin-top: 30px;
+  gap: 20px;
+}
+
+/* Див навигации */
+.react-calendar__navigation {
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  margin: auto;
+  width: 280px;
+  border: 1px solid rgba(128, 128, 128, 0.445);
+  border-radius: 8px;
+}
+
+.react-calendar__navigation__prev-button,
+.react-calendar__navigation__next-button {
+  width: 50px;
+  line-height: 30px;
+  font-size: 25px;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  color: #1c63a2;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.react-calendar__navigation__prev-button {
+  border-top-left-radius: 7px;
+  border-bottom-left-radius: 7px;
+}
+.react-calendar__navigation__next-button {
+  border-top-right-radius: 7px;
+  border-bottom-right-radius: 7px;
+}
+
+.react-calendar__navigation__prev-button:hover,
+.react-calendar__navigation__next-button:hover {
+  background-color: #e6e6e6;
+}
+
+.react-calendar__navigation__prev2-button,
+.react-calendar__navigation__next2-button {
+  display: none;
+}
+
+/* Лейбл навигации */
+.react-calendar__navigation__label {
+  background-color: transparent;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 30px;
+  color: #1c63a2;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.react-calendar__navigation__label:hover {
+  background-color: #e6e6e6;
+}
+
+/* Клетки календаря */
+.calendarCell {
+  background-color: white;
+  border: none;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.445);
+  display: flex;
+  justify-content: flex-start;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  height: 100px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.calendarCell abbr {
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 5px;
+  padding: 10px;
+}
+
+.calendarCell:hover {
+  background-color: #e6e6e6;
+}
+
+.react-calendar__tile--now abbr {
+  background-color: #ec6605;
+  border-radius: 10px;
+  color: white;
+}
+
+.react-calendar__month-view__days__day--neighboringMonth {
+  color: rgba(0, 0, 0, 0);
+}
+
+.react-calendar__month-view__days__day--neighboringMonth .day-info {
+  background-color: transparent;
+}
+
+.react-calendar__tile--active {
+  background: #006edc;
+  color: white;
+}
+
+.react-calendar__tile--active:enabled:hover,
+.react-calendar__tile--active:enabled:focus {
+  background: #1087ff;
+}
+
+/* День недели*/
+.react-calendar__month-view__weekdays__weekday {
+  color: #1c63a2;
+  font-weight: 700;
+  padding: 10px 0px;
+}
+
+.react-calendar__month-view__weekdays__weekday abbr {
+  text-decoration: none;
+}
+
+/*Див дней недели*/
+.react-calendar__month-view__weekdays {
+  text-align: center;
+  margin-bottom: 5px;
+  box-shadow: 0px 5px 5px -3px #1c63a2;
+}
+
+/* 
+Див для всех клеток */
+.react-calendar__month-view__days {
+}
+
+/* 
+react-calendar__year-view */
+/* 
+react-calendar__year-view__months */
+/* 
+react-calendar__month-view */

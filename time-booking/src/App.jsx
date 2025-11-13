@@ -20,7 +20,7 @@ function App() {
   const [isLogged, setIsLogged] = useState(false);
   const [user, setUser] = useState("Admin");
   const [users, setUsers] = useState(initialUsers);
-  const [data, setData] = useState(generateRecords(30, "Admin"));
+  const [data, setData] = useState(generateRecords(50, "Admin"));
   return (
     <Router>
       {isLogged && (

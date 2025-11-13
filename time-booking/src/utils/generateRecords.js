@@ -6,7 +6,7 @@ import { generateID } from "@utils/generateId";
 export function generateRecord(username) {
     const todayStr = getTodayDateString();
     const todayDate = new Date(todayStr);
-    const date = getRandomDate(todayDate, -60, 0);
+    const date = getRandomDate(todayDate, -50, 0);
 
     const project = projectNames[getRandomIntFromTo(0, projectNames.length - 1)];
     const task = taskNames[getRandomIntFromTo(0, taskNames.length - 1)];

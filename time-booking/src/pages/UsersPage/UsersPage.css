@@ -1,0 +1,20 @@
+.userContainer .recordFormButton {
+  position: absolute;
+  right: 50px;
+  top: 20px;
+  width: 45px;
+  height: 45px;
+  font-size: 30px;
+  font-weight: 600;
+  color: white;
+  background-color: #1e9222;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.userContainer .recordFormButton:hover {
+  background-color: #19a220;
+  border-radius: 30%;
+}

@@ -75,7 +75,7 @@ function UsersPage({ user, users, setUsers }) {
   }
 
   return (
-    <div className="mainContainer">
+    <div className="userContainer">
       <h1> Users Page</h1>
       {/* <FilterPanel filters={filters} setFilters={setFilters} user={user} /> */}
       <Table data={users} columns={columns} />
