@@ -30,7 +30,7 @@ function createChessBoard(size) {
             row.remove()
         });
     }
-
+    chessBoard.style.border = "1px solid black"
     for (let i = 0; i < size; i++) {
         let chessBoardRow = document.createElement('div')
         chessBoardRow.className = "chessBoardRow"
