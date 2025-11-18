@@ -1,0 +1,9 @@
+I would like to draw the graph in html. It has the following nodes:
+on the 0 th level: node 1 connected with node 2
+on the 1 st level: node 3 connected with node 0, and 0 connected with 4
+node 3 is connected with node 1, node 4 is connected also with node 2.
+How could I do it in html, using css, js?
+
+
+To the right of the graph svg, please let be label with text: input
+and input input box with value: "1,2,3,4,6,5,0,7,8,9"

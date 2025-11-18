@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Graph Visualization</title>
+    <style>
+      body {
+        font-family: sans-serif;
+      }
+      svg {
+        border: 1px solid #ccc;
+        width: 600px;
+        height: 600px;
+      }
+      .node {
+        fill: #4caf50;
+        stroke: #333;
+        stroke-width: 1px;
+      }
+      .label {
+        font-size: 14px;
+        text-anchor: middle;
+        dominant-baseline: middle;
+      }
+      .edge {
+        stroke: #555;
+        stroke-width: 2px;
+        marker-end: url(#arrow);
+      }
+    </style>
+  </head>
+  <body>
+    <div style="display: flex; align-items: flex-start; gap: 20px">
+      <!-- SVG Graph -->
+
+      <svg id="graph">
+        <defs>
+          <marker
+            id="arrow"
+            markerWidth="10"
+            markerHeight="10"
+            refX="10"
+            refY="5"
+            orient="auto"
+            markerUnits="strokeWidth"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#555" />
+          </marker>
+        </defs>
+      </svg>
+      <!-- Input Section -->
+
+      <div>
+        <label for="nodeInput" style="font-weight: bold">Input</label><br />
+        <input
+          type="text"
+          id="nodeInput"
+          value="1,2,3,4,6,5,0,7,8,9"
+          style="width: 200px; padding: 5px"
+        />
+        <button>Solve</button>
+        <div id="output" style="margin-top: 10px">here will be solution</div>
+      </div>
+    </div>
+
+    <script>
+      const nodes = {
+        0: { x: 200, y: 100, value: 1 },
+        1: { x: 400, y: 100, value: 2 },
+        2: { x: 150, y: 200, value: 3 },
+        3: { x: 300, y: 200, value: 0 },
+        4: { x: 450, y: 200, value: 4 },
+        5: { x: 150, y: 300, value: 5 },
+        6: { x: 450, y: 300, value: 6 },
+        7: { x: 200, y: 400, value: 7 },
+        8: { x: 400, y: 400, value: 8 },
+        9: { x: 300, y: 500, value: 9 },
+      };
+
+      const edges = [
+        [0, 1],
+        [0, 2],
+        [1, 4],
+        [2, 3],
+        [3, 4],
+        [6, 4],
+        [5, 2],
+        [5, 7],
+        [6, 8],
+        [7, 9],
+        [7, 8],
+        [8, 9],
+      ];
+
+      const svg = document.getElementById("graph");
+
+      // Draw edges
+      edges.forEach(([from, to]) => {
+        const line = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "line"
+        );
+        line.setAttribute("x1", nodes[from].x);
+        line.setAttribute("y1", nodes[from].y);
+        line.setAttribute("x2", nodes[to].x);
+        line.setAttribute("y2", nodes[to].y);
+        line.setAttribute("class", "edge");
+        svg.appendChild(line);
+      });
+
+      // Draw nodes
+      Object.entries(nodes).forEach(([id, { x, y, value }]) => {
+        const circle = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "circle"
+        );
+        circle.setAttribute("cx", x);
+        circle.setAttribute("cy", y);
+        circle.setAttribute("r", 20);
+        circle.setAttribute("class", "node");
+        svg.appendChild(circle);
+
+        const label = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "text"
+        );
+        label.setAttribute("x", x);
+        label.setAttribute("y", y);
+        label.setAttribute("class", "label");
+        label.textContent = value === 0 ? "" : value;
+        label.setAttribute("data-node-id", id);
+        svg.appendChild(label);
+        drawIndexLabel(id, x, y + 30);
+      });
+      function drawIndexLabel(id, x, y) {
+        const indexLabel = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "text"
+        );
+        indexLabel.setAttribute("x", x);
+        indexLabel.setAttribute("y", y);
+        indexLabel.setAttribute("class", "label");
+        indexLabel.setAttribute("font-size", "12px");
+        indexLabel.setAttribute("fill", "#888");
+        indexLabel.textContent = `(${id})`;
+        svg.appendChild(indexLabel);
+      }
+      function updateThePuzzleView(input) {
+        const inputArr = input.split(",").map((x) => parseInt(x.trim()));
+        Object.entries(nodes).forEach(([id, _]) => {
+          const label = svg.querySelector(`text[data-node-id='${id}']`);
+          const value = inputArr[parseInt(id)];
+          label.textContent = value === 0 ? "" : value;
+        });
+      }
+    </script>
+    <script>
+      document.querySelector("button").addEventListener("click", () => {
+        const result = onSolvePuzzleClick();
+      });
+      function onSolvePuzzleClick() {
+        const input = document.getElementById("nodeInput").value;
+        updateThePuzzleView(input);
+        const result = solvePuzzle(input);
+        document.getElementById("output").textContent = result;
+      }
+
+      function solvePuzzle(input) {
+        const goalState = "1,2,3,0,4,5,6,7,8,9";
+        const inputArr = input.split(",").map((x) => parseInt(x.trim()));
+        if (inputArr.join(",") === goalState) {
+          return "Already solved";
+        }
+        const visited = new Map();
+        const allowedMoves = {
+          0: [1, 2],
+          1: [0, 4],
+          2: [0, 3],
+          3: [2, 4],
+          4: [3, 6],
+          5: [2, 7],
+          6: [4, 8],
+          7: [5, 8, 9],
+          8: [6, 7, 9],
+          9: [7, 8],
+        };
+        const nextStatesQueue = [inputArr];
+        let nextStatesQueueIndex = 0;
+
+        // make moves and add results to visited,
+        // return array of states after moves, if goal state reached, return solution
+        // if not empty array, return "no solution".
+        // if not empty array, try next move for every state in array.
+        while (true) {
+          const currentState = nextStatesQueue[nextStatesQueueIndex];
+
+          let newStatesAfterMoves = makeAllowedMoves(
+            currentState,
+            visited,
+            allowedMoves,
+            nextStatesQueue
+          );
+
+          if (
+            newStatesAfterMoves.length === 0 &&
+            nextStatesQueueIndex >= nextStatesQueue.length - 1
+          ) {
+            return "No solution";
+          }
+          for (let state of newStatesAfterMoves) {
+            if (state.join(",") === goalState) {
+              return formatSolution(inputArr, goalState, visited);
+            }
+          }
+          nextStatesQueue.push(...newStatesAfterMoves);
+          nextStatesQueueIndex++;
+        }
+      }
+      function makeAllowedMoves(currentState, visited, allowedMoves) {
+        const zeroIndex = currentState.indexOf(0);
+        const possibleMoves = allowedMoves[zeroIndex];
+        const newStatesAfterMoves = [];
+        for (let move of possibleMoves) {
+          const newState = [...currentState];
+          // swap 0 with move
+          [newState[zeroIndex], newState[move]] = [
+            newState[move],
+            newState[zeroIndex],
+          ];
+          const stateKey = newState.join(",");
+          const moveDone = [zeroIndex, move];
+          if (!visited.has(stateKey)) {
+            visited.set(stateKey, moveDone);
+            newStatesAfterMoves.push(newState);
+          }
+        }
+        return newStatesAfterMoves;
+      }
+      function formatSolution(inputArr, goalState, visited) {
+        const inpStr = inputArr.join(",");
+        let stepDone = visited.get(goalState);
+        const steps = [`${stepDone[0]}->${stepDone[1]}`];
+        let goalStateArr = goalState.split(",").map((x) => parseInt(x));
+        let prevState = make1StepBack(goalStateArr, stepDone);
+
+        while (prevState.join(",") !== inpStr) {
+          // swap back
+          stepDone = visited.get(prevState.join(","));
+          steps.push(`${stepDone[0]}->${stepDone[1]}`);
+          prevState = make1StepBack(prevState, stepDone);
+        }
+        steps.reverse();
+        return "steps to solution: " + steps.join(",");
+      }
+      function make1StepBack(stateArr, step) {
+        const newState = [...stateArr];
+        // swap back
+        [newState[step[0]], newState[step[1]]] = [
+          newState[step[1]],
+          newState[step[0]],
+        ];
+        return newState;
+      }
+    </script>
+  </body>
+</html>
