@@ -1,18 +1,26 @@
 import CloseButton from "@components/CloseButton/CloseButton";
 import Table from "@/components/Table/Table";
+
+
 import "./DayStats.css";
 
-function DayStats({ setIsOpen, daysRecords }) {
+function DayStats({
+  setIsOpen,
+  daysRecords,
+  openEditorWithRecord,
+  deleteRecord,
+  openCreator,
+}) {
   const columns = [
     {
       accessorKey: "createdBy",
       header: "CreatedBy",
-      size: "40",
+      size: 100,
     },
     {
       accessorKey: "effort",
       header: "Effort",
-      size: "20",
+      size: 20,
     },
     {
       accessorKey: "project",
@@ -25,17 +33,40 @@ function DayStats({ setIsOpen, daysRecords }) {
     {
       accessorKey: "comment",
       header: "Comment",
-      size: 20,
+      size: 300,
+    },
+    {
+      id: "command",
+      header: "Command",
+      cell: ({ row }) => (
+        <div className="comButtons">
+          <button
+            className="editButton"
+            onClick={() => openEditorWithRecord(row.original)}
+          >
+            Edit
+          </button>
+          <button
+            className="deleteButton"
+            onClick={() => deleteRecord(row.index)}
+          >
+            Delete
+          </button>
+        </div>
+      ),
     },
   ];
 
   return (
     <div className="dayStatsPage">
       <div className="dayStatsContainer">
-        <div>
+        <div className="dayStatsHeader">
           <h2>{daysRecords[0]?.date}</h2>
-          <Table data={daysRecords} columns={columns} />
+          <button onClick={openCreator} className="recordFormButton">
+            +
+          </button>
         </div>
+        <Table data={daysRecords} columns={columns} />
 
         <CloseButton setIsOpen={setIsOpen} />
       </div>

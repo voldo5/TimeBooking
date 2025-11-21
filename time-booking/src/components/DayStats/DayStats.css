@@ -1,12 +1,10 @@
 .dayStatsContainer h2 {
   color: #1c63a2;
-  text-align: center;
-  margin-bottom: 10px;
   text-decoration: underline;
 }
 
 .dayStatsPage {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   height: 100%;
@@ -28,4 +26,29 @@
   border: 1px solid transparent;
   border-radius: 10px;
   z-index: 10;
+}
+
+.dayStatsHeader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.dayStatsHeader .recordFormButton {
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 20px;
+  font-weight: 600;
+  color: white;
+  background-color: #1e9222;
+  border: none;
+  border-radius: 20%;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.dayStatsHeader .recordFormButton:hover {
+  background-color: #19a220;
+  border-radius: 50%;
 }

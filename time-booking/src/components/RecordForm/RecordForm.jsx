@@ -84,7 +84,7 @@ function RecordForm({
         } else if (
           field.required &&
           field.type === "number" &&
-          !Number(formValues[field.name]) > 0
+          Number(formValues[field.name]) < 0
         ) {
           return `${field.label} must be more than 0!`;
         }

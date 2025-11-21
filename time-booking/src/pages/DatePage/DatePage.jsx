@@ -1,15 +1,19 @@
 import Calendar from "react-calendar";
 import DayStats from "@components/DayStats/DayStats";
 import { getLocalDate } from "@utils/generateDate.js";
+import RecordForm from "@components/RecordForm/RecordForm";
+import { recordFormConfig } from "@config/formConfigs";
 import { roles } from "@config/roles";
 import { useMemo, useState } from "react";
 // import "react-calendar/dist/Calendar.css";
 import "./DatePage.css";
 
-function DatePage({ data, user }) {
+function DatePage({ data, setData, user }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [daysRecords, setDaysRecords] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
+  const [creatorOpen, setCreatorOpen] = useState(false);
+  const [editingRecord, setEditingRecord] = useState(null);
+  const [config, setConfig] = useState(recordFormConfig);
 
   const records = useMemo(() => {
     if (user.role === roles.user) {
@@ -18,9 +22,15 @@ function DatePage({ data, user }) {
     return data;
   }, [data, user]);
 
-  const aggregatedData = aggregateRecordsByDate();
+  const daysRecords = useMemo(() => {
+    if (!selectedDate) {
+      return [];
+    }
+    const dateKey = getLocalDate(selectedDate);
+    return records.filter((record) => dateKey === record.date);
+  }, [selectedDate, records]);
 
-  function aggregateRecordsByDate() {
+  const aggregatedData = useMemo(() => {
     const aggregated = {};
 
     records.forEach((record) => {
@@ -39,7 +49,7 @@ function DatePage({ data, user }) {
     });
 
     return aggregated;
-  }
+  }, [records]);
 
   const getTileContent = ({ date, view }) => {
     if (view !== "month") {
@@ -63,8 +73,13 @@ function DatePage({ data, user }) {
     const filteredRecords = records.filter((record) => dateKey === record.date);
 
     if (filteredRecords.length > 0) {
-      setDaysRecords(filteredRecords);
       setSelectedDate(date);
+      setConfig((prevConfig) => ({
+        ...prevConfig,
+        fields: prevConfig.fields.map((field, index) =>
+          index === 0 ? { ...field, defaultValue: dateKey } : field
+        ),
+      }));
       setIsOpen(true);
     }
   }
@@ -74,6 +89,37 @@ function DatePage({ data, user }) {
     setSelectedDate(null);
   }
 
+  function openCreator() {
+    setEditingRecord(null);
+    setCreatorOpen(true);
+  }
+
+  function openEditorWithRecord(record) {
+    setEditingRecord(record);
+    setCreatorOpen(true);
+  }
+
+  function closeCreator() {
+    setCreatorOpen(false);
+    setEditingRecord(null);
+  }
+
+  function deleteRecord(deletedRecordID) {
+    setData((data) => data.filter((rec, index) => index !== deletedRecordID));
+  }
+
+  function addRecord(newRecord) {
+    setData((data) => [newRecord, ...data]);
+  }
+
+  function updateRecord(updatedRecord) {
+    setData((data) =>
+      data.map((rec) =>
+        rec.recordId === updatedRecord.recordId ? updatedRecord : rec
+      )
+    );
+  }
+
   return (
     <div className="dateContainer">
       <h1> Date Range</h1>
@@ -81,14 +127,30 @@ function DatePage({ data, user }) {
         className="calendarContainer"
         tileClassName="calendarCell"
         tileContent={getTileContent}
-        // onClickMonth={(value, event) => alert("Clicked month: ", value)}
         onClickDay={openDayStats}
         value={selectedDate}
         maxDetail="month"
         minDetail="year"
       />
       {isOpen && (
-        <DayStats setIsOpen={closeDayStats} daysRecords={daysRecords} />
+        <DayStats
+          setIsOpen={closeDayStats}
+          daysRecords={daysRecords}
+          openEditorWithRecord={openEditorWithRecord}
+          deleteRecord={deleteRecord}
+          openCreator={openCreator}
+        />
+      )}
+      {creatorOpen && (
+        <RecordForm
+          user={user}
+          setIsOpen={setCreatorOpen}
+          initialData={editingRecord}
+          onClose={closeCreator}
+          onAdd={addRecord}
+          onUpdate={updateRecord}
+          config={config}
+        />
       )}
     </div>
   );
