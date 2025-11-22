@@ -31,8 +31,11 @@ class PuzzleSolver {
         let moves = null
 
 
-        while (queue.length > 0) {
-            let node = queue.shift()
+        let queueIndex = 0;
+
+        while (queueIndex < queue.length) {
+            let node = queue[queueIndex];
+            queueIndex++;
             let arrStr = node.arr.join(",")
             if (visited.has(arrStr)) {
                 continue
@@ -41,7 +44,7 @@ class PuzzleSolver {
 
             if (this.checkArray(node.arr)) {
                 moves = this.reconstructPath(node)
-                return moves
+                return [moves, queue.length,]
             }
 
             let nullIndex = node.arr.indexOf(0)
@@ -120,7 +123,16 @@ class PuzzleSolver {
 
 // let arr = [1, 2, 3, 4, 6, 5, 0, 7, 8, 9] //Example
 let arr = [1, 2, 0, 4, 6, 5, 3, 7, 8, 9]
+
 let inputArray = new PuzzleSolver(arr)
 
+let resTime = 0
+let start = performance.now()
+
 let res = inputArray.findPath()
+
+let end = performance.now()
+resTime = resTime + (end - start)
+
 console.log(res)
+console.log(`${resTime.toFixed(2)}ms`)
