@@ -11,7 +11,7 @@ Structure (important folders):
 
 ## Useful commands
 
-- Run server (dev): `npm run start` (inside `server/`)
+- Run server (dev): `npm start` (inside `server/`)
 - Run client (dev): `npm run dev` (inside `client/`)
 
 
@@ -21,7 +21,7 @@ Structure (important folders):
 ```cmd
 cd time-booking\server
 npm install
-npm run start
+npm start
 ```
 
 Notes:
@@ -33,6 +33,7 @@ Notes:
 PORT=5000
 MONGO_URI=your_mongo_connection_string_here
 JWT_SECRET=your_jwt_secret_here
+JWT_REFRESH_SECRETyour_jwt_refresh_secret_here
 FRONTEND_URL=http://localhost:3000
 ```
 
@@ -64,7 +65,7 @@ This starts Vite dev server on port 3000 by default.
 
 ## Useful commands
 
-- Run server (dev): `npm run start` (inside `server/`)
+- Run server (dev): `npm start` (inside `server/`)
 - Run client (dev): `npm run dev` (inside `client/`)
 - Test endpoints with curl (example):
 
