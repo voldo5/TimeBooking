@@ -1,0 +1,74 @@
+# Time-Booking — quick start
+
+This project contains a small React + Express (Node) app.
+
+Structure (important folders):
+
+- `client/` — frontend (Vite + React)
+- `server/` — backend (Express + Mongoose)
+
+---
+
+## Useful commands
+
+- Run server (dev): `npm run start` (inside `server/`)
+- Run client (dev): `npm run dev` (inside `client/`)
+
+
+1. Open two terminals.
+2. Server: install deps and start
+
+```cmd
+cd time-booking\server
+npm install
+npm run start
+```
+
+Notes:
+
+- The server uses `PORT` (default 5000) and `MONGO_URI` from `server/.env`.
+- Example `.env` (create `server/.env`):
+
+```
+PORT=5000
+MONGO_URI=your_mongo_connection_string_here
+JWT_SECRET=your_jwt_secret_here
+FRONTEND_URL=http://localhost:3000
+```
+
+Put your MongoDB connection string into `MONGO_URI`. You can use MongoDB Atlas (cloud) or a local MongoDB instance. For local DB the URI usually looks like `mongodb://127.0.0.1:27017/time-booking`.
+
+
+
+3. Client: install deps and start (dev)
+
+```cmd
+cd time-booking\client
+npm install
+npm run dev
+```
+
+This starts Vite dev server on port 3000 by default.
+
+## CORS and proxy options
+
+- The backend must accept requests from `http://localhost:3000` (dev). Two common approaches:
+  - Enable CORS on the server (preferred) with `cors` middleware and set `FRONTEND_URL=http://localhost:3000` in `server/.env`.
+  - Or configure Vite proxy in `client/vite.config.js` so client requests to `/server` are proxied to the backend.
+
+## Common problems & fixes
+
+- If you see CORS errors in browser (preflight OPTIONS blocked): make sure CORS middleware runs before route registration in `server/server.js`.
+- If new users are not visible after creating one: either the server should return the created user (without `password`), and the client should append it to local `users` state, or perform a fresh `GET /server/users` after changes.
+- Do NOT return password (or password hash) from the server in responses — remove `password` from JSON replies.
+
+## Useful commands
+
+- Run server (dev): `npm run start` (inside `server/`)
+- Run client (dev): `npm run dev` (inside `client/`)
+- Test endpoints with curl (example):
+
+```
+curl -i http://localhost:5000/server/users
+curl -i -X OPTIONS http://localhost:5000/server/users -H "Origin: http://localhost:3000" -H "Access-Control-Request-Method: GET"
+```
