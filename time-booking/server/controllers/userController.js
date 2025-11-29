@@ -31,13 +31,25 @@ class userController {
     }
     async getUsers(req, res) {
         try {
-            const users = await User.find()
+            let users = await User.find()
             if (!users) {
                 return res.status(400).json({ message: "Userd not found" })
             }
 
+            if (users.length === 0) {
+                const userRole = await Role.findOne({ value: "Admin" })
+                const hashPassword = bcrypt.hashSync(`123`, 7);
+                const defaultUser = new User({ username: "Admin", password: hashPassword, role: userRole.value })
+                await User.insertOne(defaultUser)
+                users = await User.find()
+            }
+
+            const usersData = users.map((user) => {
+                return { username: user.username, password: user.password, role: user.role, id: user._id }
+            })
+
             console.log(users)
-            res.json(users);
+            res.json(usersData);
         }
         catch (e) {
             console.log("Rote /auth/users don't work")

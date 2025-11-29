@@ -1,15 +1,23 @@
 const express = require("express")
 const mongoose = require('mongoose')
+const cors = require('cors')
 require('dotenv').config();
 
 const serverRouter = require('./serverRouter')
 const PORT = process.env.PORT || 5000
 const dbUrl = process.env.MONGO_URI
-
+const clinetUrl = process.env.FRONTEND_URL
 
 const app = express()
+app.use(cors({
+    origin: `${clinetUrl}` || 'https://yourdomain.com',
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.use(express.json())
 app.use("/server", serverRouter)
+
 
 async function main() {
 

@@ -10,14 +10,14 @@ function generateAccesToken(id, roles) {
         id,
         roles
     }
-    return jwt.sign(payload, secret, { expiresIn: "24h" }) 
+    return jwt.sign(payload, secret, { expiresIn: "24h" })
 }
 
 class authController {
     async login(req, res) {
         try {
             const { username, password } = req.body
-            const user = await User.findOne({ username: username }) 
+            const user = await User.findOne({ username: username })
 
             if (!user) {
                 return res.status(400).json({ message: `User ${username} not found` })
@@ -28,7 +28,8 @@ class authController {
             }
 
             const token = generateAccesToken(user._id, user.role)
-            return res.json({ token })
+            console.log(`User Logged in: ${user.username}`)
+            return res.json({ token, username: user.username, password: user.password, role: user.role, id: user._id })
         }
         catch (e) {
             console.log("Rote /auth/login don't work")

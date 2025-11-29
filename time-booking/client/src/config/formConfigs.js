@@ -51,7 +51,8 @@ export const recordFormConfig = {
 };
 
 
-const rolesArr = Object.values(roles);
+// const rolesArr = Object.values(roles);
+const rolesArr = ["Admin", "User"];
 
 export const userFormConfig = {
     fields: [

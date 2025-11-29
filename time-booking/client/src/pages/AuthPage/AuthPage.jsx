@@ -3,7 +3,9 @@ import { useState, useEffect } from "react";
 // import { users } from "@/config/users";
 import "./AuthPage.css";
 
-function AuthPage({ isLogged, setIsLogged, setUser, users }) {
+const BaseUrl = "http://localhost:5000/server";
+
+function AuthPage({ isLogged, setIsLogged, setUser }) {
   const navigate = useNavigate();
   const [password, setPassword] = useState("123");
   const [userName, setUserName] = useState("Admin");
@@ -13,25 +15,34 @@ function AuthPage({ isLogged, setIsLogged, setUser, users }) {
     if (isLogged) navigate("/");
   }, [isLogged, navigate]);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const user = users.find((user) => {
-      return user.username === userName && user.password === password;
-    });
+    // const user = users.find((user) => {
+    //   return user.username === userName && user.password === password;
+    // });
 
     if (!userName.trim() || !password.trim()) {
       setError("All fields are required!!!");
       return;
     }
 
-    if (!user) {
-      setError("Wrong username or password!!!");
-      return;
+    try {
+      const response = await fetch(`${BaseUrl}/login`, {
+        method: "POST",
+        body: JSON.stringify({ username: userName, password }),
+        headers: { "Content-type": "application/json" },
+      });
+      if (!response.ok) {
+        setError("Wrong username or password!!!");
+        return;
+      }
+      const user = await response.json();
+      setUser(user);
+      setIsLogged(true);
+    } catch (e) {
+      console.log({ message: e.message });
+      setError("Network error! Check connection!!!");
     }
-
-    setUser(user);
-    setError("");
-    setIsLogged(true);
   }
 
   return (

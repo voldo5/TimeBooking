@@ -1,6 +1,6 @@
 import { useState } from "react";
 import CloseButton from "@components/CloseButton/CloseButton";
-import { generateID } from "@utils/generateId";
+// import { generateID } from "@utils/generateId";
 import "./RecordForm.css";
 
 function RecordForm({
@@ -11,18 +11,11 @@ function RecordForm({
   onAdd,
   onUpdate,
   config,
-  users,
 }) {
-  const recordId = initialData?.recordId || generateID();
-
   const [formValues, setFromValues] = useState(() => {
     const initial = {};
     config.fields.forEach((field) => {
-      if (field.name === "comment" && !initialData?.[field.name]) {
-        initial[field.name] = `comment to booking ${recordId}`;
-      } else {
-        initial[field.name] = initialData?.[field.name] ?? field.defaultValue;
-      }
+      initial[field.name] = initialData?.[field.name] ?? field.defaultValue;
     });
 
     return initial;
@@ -102,19 +95,20 @@ function RecordForm({
 
     config.page === "Main"
       ? (record = {
-          ...formValues,
+          id: initialData?.id,
           createdBy: user.username,
-          recordId: initialData?.recordId || recordId,
+          ...formValues,
+          // recordId: initialData?.recordId || recordId,
         })
       : (record = {
-          id: initialData?.id || Math.max(...users.map((user) => user.id)) + 1,
+          id: initialData?.id,
           ...formValues,
         });
 
     if (initialData) {
-      onUpdate(record);
+      onUpdate(record, setError);
     } else {
-      onAdd(record);
+      onAdd(record, setError);
     }
 
     setIsOpen(false);

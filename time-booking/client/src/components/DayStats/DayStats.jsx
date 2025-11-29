@@ -48,7 +48,7 @@ function DayStats({
           </button>
           <button
             className="deleteButton"
-            onClick={() => deleteRecord(row.index)}
+            onClick={() => deleteRecord(row.original.id)}
           >
             Delete
           </button>

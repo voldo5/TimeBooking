@@ -5,6 +5,8 @@ import { recordFormConfig } from "@config/formConfigs";
 import { useState } from "react";
 import "./MainPage.css";
 
+const BaseUrl = "http://localhost:5000/server";
+
 function MainPage({ user, data, setData }) {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
@@ -63,7 +65,7 @@ function MainPage({ user, data, setData }) {
           </button>
           <button
             className="deleteButton"
-            onClick={() => deleteRecord(row.index)}
+            onClick={() => deleteRecord(row.original.id)}
           >
             Delete
           </button>
@@ -87,20 +89,59 @@ function MainPage({ user, data, setData }) {
     setEditingRecord(null);
   }
 
-  function addRecord(newRecord) {
-    setData((data) => [newRecord, ...data]);
+  async function addRecord(newRecord, setError) {
+    try {
+      const response = await fetch(`${BaseUrl}/record`, {
+        method: "POST",
+        headers: { "Content-type": "application/json" },
+        body: JSON.stringify(newRecord),
+      });
+      if (!response.ok) {
+        console.log({ message: "User not added" });
+        setError("User not added");
+        return;
+      }
+
+      setData((data) => [newRecord, ...data]);
+    } catch (e) {
+      console.log({ error: e.message });
+    }
   }
 
-  function updateRecord(updatedRecord) {
-    setData((data) =>
-      data.map((rec) =>
-        rec.recordId === updatedRecord.recordId ? updatedRecord : rec
-      )
-    );
+  async function updateRecord(updatedRecord, setError) {
+    try {
+      const response = await fetch(`${BaseUrl}/record/${updatedRecord.id}`, {
+        method: "PUT",
+        headers: { "Content-type": "application/json" },
+        body: JSON.stringify(updatedRecord),
+      });
+      if (!response.ok) {
+        console.log({ message: "User not updated" });
+        setError("User not updated");
+        return;
+      }
+      setData((data) =>
+        data.map((rec) => (rec.id === updatedRecord.id ? updatedRecord : rec))
+      );
+    } catch (e) {
+      console.log({ error: e.message });
+    }
   }
 
-  function deleteRecord(deletedRecordID) {
-    setData((data) => data.filter((rec, index) => index !== deletedRecordID));
+  async function deleteRecord(deletedRecordID) {
+    try {
+      const response = await fetch(`${BaseUrl}/record/${deletedRecordID}`, {
+        method: "DELETE",
+        headers: { "Content-type": "application/json" },
+      });
+      if (!response.ok) {
+        console.log({ message: "User not deleted" });
+        return;
+      }
+      setData((data) => data.filter((rec) => rec.id !== deletedRecordID));
+    } catch (e) {
+      console.log({ error: e.message });
+    }
   }
 
   return (
