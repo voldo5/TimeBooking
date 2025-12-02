@@ -4,55 +4,42 @@ const bcrypt = require("bcryptjs")
 
 
 
-
 class userController {
     async getRoles(req, res) {
         try {
             const roles = await Role.find()
-            let rolesArr
-            if (roles?.length != 2) {
-                const userRole = new Role({ value: "User" })
-                const adminRole = new Role({ value: "Admin" })
-                await userRole.save()
-                await adminRole.save()
-                rolesArr = (await Role.find()).map((query) => query.value)
+
+            if (!roles) {
+                return res.status(400).json({ message: "Roles not found" })
             }
-            else {
-                rolesArr = roles.map((query) => query.value)
-            }
+
+            const rolesArr = roles.map((query) => query.value)
 
             console.log(rolesArr)
             res.json(rolesArr);
         }
         catch (e) {
-            console.log("Rote /auth/roles don't work")
+            console.log("Rote /server/roles don't work")
             res.status(400).json({ message: "Server error", error: e.message });
         }
     }
+
     async getUsers(req, res) {
         try {
-            let users = await User.find()
+            const users = await User.find()
             if (!users) {
-                return res.status(400).json({ message: "Userd not found" })
-            }
-
-            if (users.length === 0) {
-                const userRole = await Role.findOne({ value: "Admin" })
-                const hashPassword = bcrypt.hashSync(`123`, 7);
-                const defaultUser = new User({ username: "Admin", password: hashPassword, role: userRole.value })
-                await User.insertOne(defaultUser)
-                users = await User.find()
+                return res.status(400).json({ message: "Users not found" })
             }
 
             const usersData = users.map((user) => {
-                return { username: user.username, password: user.password, role: user.role, id: user._id }
+                return { username: user.username, role: user.role, id: user._id }
             })
 
             console.log(users)
             res.json(usersData);
         }
         catch (e) {
-            console.log("Rote /auth/users don't work")
+            console.log("Rote /server/users don't work")
             res.status(400).json({ message: "Server error", error: e.message });
         }
     }
@@ -69,18 +56,16 @@ class userController {
 
             const newUser = new User({ username, password: hashPassword, role: userRole.value })
 
-            console.log(newUser)
             await User.insertOne(newUser)
 
-            console.log("User added")
-            res.status(200).json({ message: "User added" });
+            console.log(`User ${newUser.username} added`)
+            res.status(200).json({ message: `User ${newUser.username}  added` });
         }
         catch (e) {
-            console.log("Rote /auth/user don't work")
+            console.log("Rote /server/user don't work")
             res.status(400).json({ message: "Server error", error: e.message });
         }
     }
-
 
     async editUser(req, res) {
         try {
@@ -105,7 +90,7 @@ class userController {
             res.status(200).json({ message: `User ${username} updated` });
         }
         catch (e) {
-            console.log("Rote /auth/user/:id don't work")
+            console.log("Rote /server/user/:id don't work")
             res.status(400).json({ message: "Server error", error: e.message });
         }
     }
@@ -125,7 +110,7 @@ class userController {
             res.status(200).json({ message: `User ${oldUsername} deleted` });
         }
         catch (e) {
-            console.log("Rote /auth/user/:id don't work")
+            console.log("Rote /server/user/:id don't work")
             res.status(400).json({ message: "Server error", error: e.message });
         }
     }

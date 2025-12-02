@@ -1,11 +1,13 @@
-const Router = require("express")
+const {Router} = require("express")
 const serverRouter = new Router()
-const authController = require('./controllers/authController')
-const userController = require('./controllers/userController')
-const recordController = require('./controllers/recordController')
+const authController = require('../controllers/authController')
+const userController = require('../controllers/userController')
+const recordController = require('../controllers/recordController')
 
 // authRouter.post('/register', authController.register)
 serverRouter.post('/login', authController.login)
+serverRouter.post('/logout', authController.logout)
+serverRouter.get('refresh', authController.refresh)
 
 serverRouter.get('/roles', userController.getRoles)
 serverRouter.get('/users', userController.getUsers)

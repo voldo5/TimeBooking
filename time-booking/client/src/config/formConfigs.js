@@ -1,7 +1,7 @@
 import { taskNames, projectNames } from "@config/dataForRecords";
 import { getTodayDateString } from "@utils/generateDate";
 
-import { roles } from "@config/roles";
+// import { roles } from "@config/roles";
 
 export const recordFormConfig = {
     fields: [
@@ -59,13 +59,6 @@ export const userFormConfig = {
         {
             name: "username",
             label: "Username",
-            type: "text",
-            required: true,
-            defaultValue: "",
-        },
-        {
-            name: "password",
-            label: "Password",
             type: "text",
             required: true,
             defaultValue: "",

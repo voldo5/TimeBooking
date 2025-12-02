@@ -3,14 +3,18 @@ const mongoose = require('mongoose')
 const cors = require('cors')
 require('dotenv').config();
 
-const serverRouter = require('./serverRouter')
+const serverRouter = require('./routers/serverRouter')
+const insertDefaultData = require("./insertDefaultData") 
+
 const PORT = process.env.PORT || 5000
 const dbUrl = process.env.MONGO_URI
-const clinetUrl = process.env.FRONTEND_URL
+const clientUrl = process.env.FRONTEND_URL
+
+
 
 const app = express()
 app.use(cors({
-    origin: `${clinetUrl}` || 'https://yourdomain.com',
+    origin: `${clientUrl}` || 'https://yourdomain.com',
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization']
@@ -23,7 +27,8 @@ async function main() {
 
     try {
         await mongoose.connect(`${dbUrl}`)
-        app.listen(PORT, () => console.log(`Listening port ${PORT}`))
+        await insertDefaultData(50)
+            app.listen(PORT, () => console.log(`Listening port ${PORT}`))
     }
     catch (e) { console.log(e) }
 }

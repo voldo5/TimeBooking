@@ -28,8 +28,8 @@ function DatePage({ data, setData, user }) {
     if (!selectedDate) {
       return [];
     }
-    const dateKey = getLocalDate(selectedDate);
-    return records.filter((record) => dateKey === record.date);
+
+    return records.filter((record) => selectedDate === record.date);
   }, [selectedDate, records]);
 
   const aggregatedData = useMemo(() => {
@@ -72,18 +72,18 @@ function DatePage({ data, setData, user }) {
 
   function openDayStats(date) {
     const dateKey = getLocalDate(date);
-    const filteredRecords = records.filter((record) => dateKey === record.date);
 
-    if (filteredRecords.length > 0) {
-      setSelectedDate(date);
-      setConfig((prevConfig) => ({
-        ...prevConfig,
-        fields: prevConfig.fields.map((field, index) =>
-          index === 0 ? { ...field, defaultValue: dateKey } : field
-        ),
-      }));
-      setIsOpen(true);
-    }
+    setConfig((prevConfig) => ({
+      ...prevConfig,
+      fields: prevConfig.fields.map((field) => {
+        return field.name === "date"
+          ? { ...field, defaultValue: dateKey }
+          : field;
+      }),
+    }));
+
+    setSelectedDate(dateKey);
+    setIsOpen(true);
   }
 
   function closeDayStats() {
@@ -177,6 +177,7 @@ function DatePage({ data, setData, user }) {
         <DayStats
           setIsOpen={closeDayStats}
           daysRecords={daysRecords}
+          selectedDate={selectedDate}
           openEditorWithRecord={openEditorWithRecord}
           deleteRecord={deleteRecord}
           openCreator={openCreator}

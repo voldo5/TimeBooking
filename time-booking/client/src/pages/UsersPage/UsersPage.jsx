@@ -22,10 +22,6 @@ function UsersPage({ user, users, setUsers }) {
       header: "Role",
     },
     {
-      accessorKey: "password",
-      header: "Password",
-    },
-    {
       id: "command",
       header: "Command",
       cell: ({ row }) => (
@@ -111,9 +107,7 @@ function UsersPage({ user, users, setUsers }) {
         console.log({ message: "Record not deleted" });
         return;
       }
-      setUsers((data) =>
-        data.filter((rec) => rec.id !== deletedRecordID)
-      );
+      setUsers((data) => data.filter((rec) => rec.id !== deletedRecordID));
     } catch (e) {
       console.log({ error: e.message });
     }

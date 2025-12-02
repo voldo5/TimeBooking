@@ -29,11 +29,31 @@ class authController {
 
             const token = generateAccesToken(user._id, user.role)
             console.log(`User Logged in: ${user.username}`)
-            return res.json({ token, username: user.username, password: user.password, role: user.role, id: user._id })
+            return res.json({ token, username: user.username, role: user.role, id: user._id })
         }
         catch (e) {
-            console.log("Rote /auth/login don't work")
+            console.log("Rote /server/login don't work")
             res.status(400).json({ message: "Server error", error: e.message });
+        }
+    }
+
+    async logout(req, res) {
+        try {
+
+        }
+        catch (e) {
+            console.log("Rote /server/logout don't work")
+            res.status(400).json({ message: "Server error", error: e.message })
+        }
+    }
+
+    async refresh(req, res) {
+        try {
+
+        }
+        catch (e) {
+            console.log("Rote /server/refresh don't work")
+            res.status(400).json({ message: "Server error", error: e.message })
         }
     }
 }

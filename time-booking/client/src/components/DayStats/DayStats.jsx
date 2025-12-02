@@ -1,13 +1,13 @@
 import CloseButton from "@components/CloseButton/CloseButton";
 import Table from "@/components/Table/Table";
 
-
 import "./DayStats.css";
 
 function DayStats({
   setIsOpen,
   daysRecords,
   openEditorWithRecord,
+  selectedDate,
   deleteRecord,
   openCreator,
 }) {
@@ -61,7 +61,7 @@ function DayStats({
     <div className="dayStatsPage">
       <div className="dayStatsContainer">
         <div className="dayStatsHeader">
-          <h2>{daysRecords[0]?.date}</h2>
+          <h2>{selectedDate}</h2>
           <button onClick={openCreator} className="recordFormButton">
             +
           </button>
