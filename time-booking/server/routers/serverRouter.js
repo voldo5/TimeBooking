@@ -1,24 +1,27 @@
-const {Router} = require("express")
+const { Router } = require("express")
 const serverRouter = new Router()
+
 const authController = require('../controllers/authController')
 const userController = require('../controllers/userController')
 const recordController = require('../controllers/recordController')
 
+const authMiddleware = require('../middlewares/auth-middleware')
+
 // authRouter.post('/register', authController.register)
 serverRouter.post('/login', authController.login)
-serverRouter.post('/logout', authController.logout)
-serverRouter.get('refresh', authController.refresh)
+serverRouter.post('/logout', authMiddleware, authController.logout)
+serverRouter.get('/refresh', authController.refresh)
 
-serverRouter.get('/roles', userController.getRoles)
-serverRouter.get('/users', userController.getUsers)
-serverRouter.post('/user', userController.newUser)
-serverRouter.put('/user/:id', userController.editUser)
-serverRouter.delete('/user/:id', userController.deleteUser)
+serverRouter.get('/roles', authMiddleware, userController.getRoles)
+serverRouter.get('/users', authMiddleware, userController.getUsers)
+serverRouter.post('/user', authMiddleware, userController.newUser)
+serverRouter.put('/user/:id', authMiddleware, userController.editUser)
+serverRouter.delete('/user/:id', authMiddleware, userController.deleteUser)
 
-serverRouter.get('/records', recordController.getRecords)
-serverRouter.post('/record', recordController.newRecord)
-serverRouter.put('/record/:id', recordController.editRecord)
-serverRouter.delete('/record/:id', recordController.deleteRecord)
+serverRouter.get('/records', authMiddleware, recordController.getRecords)
+serverRouter.post('/record', authMiddleware, recordController.newRecord)
+serverRouter.put('/record/:id', authMiddleware, recordController.editRecord)
+serverRouter.delete('/record/:id', authMiddleware, recordController.deleteRecord)
 
 
 module.exports = serverRouter

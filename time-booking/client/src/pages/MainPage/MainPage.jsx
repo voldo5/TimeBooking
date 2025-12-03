@@ -3,9 +3,8 @@ import Table from "@/components/Table/Table";
 import FilterPanel from "@components/FilterPanel/FilterPanel";
 import { recordFormConfig } from "@config/formConfigs";
 import { useState } from "react";
+import RecordService from "@services/recordService";
 import "./MainPage.css";
-
-const BaseUrl = "http://localhost:5000/server";
 
 function MainPage({ user, data, setData }) {
   const [creatorOpen, setCreatorOpen] = useState(false);
@@ -90,58 +89,33 @@ function MainPage({ user, data, setData }) {
   }
 
   async function addRecord(newRecord, setError) {
-    try {
-      const response = await fetch(`${BaseUrl}/record`, {
-        method: "POST",
-        headers: { "Content-type": "application/json" },
-        body: JSON.stringify(newRecord),
-      });
-      if (!response.ok) {
-        console.log({ message: "User not added" });
-        setError("User not added");
-        return;
-      }
-
-      setData((data) => [newRecord, ...data]);
-    } catch (e) {
-      console.log({ error: e.message });
+    const response = await RecordService.createNewRecord(newRecord, setError);
+    if (response?.message) {
+      console.log(response);
+      return;
     }
+
+    setData((data) => [newRecord, ...data]);
   }
 
   async function updateRecord(updatedRecord, setError) {
-    try {
-      const response = await fetch(`${BaseUrl}/record/${updatedRecord.id}`, {
-        method: "PUT",
-        headers: { "Content-type": "application/json" },
-        body: JSON.stringify(updatedRecord),
-      });
-      if (!response.ok) {
-        console.log({ message: "User not updated" });
-        setError("User not updated");
-        return;
-      }
-      setData((data) =>
-        data.map((rec) => (rec.id === updatedRecord.id ? updatedRecord : rec))
-      );
-    } catch (e) {
-      console.log({ error: e.message });
+    const response = await RecordService.editRecord(updatedRecord, setError);
+    if (response?.message) {
+      console.log(response);
+      return;
     }
+    setData((data) =>
+      data.map((rec) => (rec.id === updatedRecord.id ? updatedRecord : rec))
+    );
   }
 
   async function deleteRecord(deletedRecordID) {
-    try {
-      const response = await fetch(`${BaseUrl}/record/${deletedRecordID}`, {
-        method: "DELETE",
-        headers: { "Content-type": "application/json" },
-      });
-      if (!response.ok) {
-        console.log({ message: "User not deleted" });
-        return;
-      }
-      setData((data) => data.filter((rec) => rec.id !== deletedRecordID));
-    } catch (e) {
-      console.log({ error: e.message });
+    const response = await RecordService.deleteExistingRecord(deletedRecordID);
+    if (response?.message) {
+      console.log(response);
+      return;
     }
+    setData((data) => data.filter((rec) => rec.id !== deletedRecordID));
   }
 
   return (

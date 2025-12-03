@@ -64,6 +64,13 @@ export const userFormConfig = {
             defaultValue: "",
         },
         {
+            name: "password",
+            label: "Password",
+            type: "text",
+            required: true,
+            defaultValue: "",
+        },
+        {
             name: "role",
             label: "Role",
             type: "select",

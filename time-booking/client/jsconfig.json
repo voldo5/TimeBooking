@@ -3,11 +3,13 @@
     "baseUrl": "./src",
     "paths": {
       "@/*": ["*"],
-      "@icons/*": ["assets/icons/*"],
-      "@images/*": ["assets/images/*"],
+      "@assets/*": ["assets/*"],
       "@components/*": ["components/*"],
-      "@ui/*": ["ui/*"],
+      "@config/*": ["config/*"],
       "@pages/*": ["pages/*"],
+      "@services/*": ["services/*"],
+      "@utils/*": ["utils/*"],
+      "@ui/*": ["ui/*"],
       "@hooks/*": ["hooks/*"]
     }
   },

@@ -1,9 +1,3 @@
-// export const roles = {
-//     admin: "admin",
-//     user: "user",
-// }
-
-
 const { Schema, model } = require("mongoose")
 
 const Role = new Schema({

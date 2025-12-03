@@ -1,9 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-// import { users } from "@/config/users";
+import AuthService from "@services/authService";
 import "./AuthPage.css";
-
-const BaseUrl = "http://localhost:5000/server";
 
 function AuthPage({ isLogged, setIsLogged, setUser }) {
   const navigate = useNavigate();
@@ -17,31 +15,16 @@ function AuthPage({ isLogged, setIsLogged, setUser }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    // const user = users.find((user) => {
-    //   return user.username === userName && user.password === password;
-    // });
 
     if (!userName.trim() || !password.trim()) {
       setError("All fields are required!!!");
       return;
     }
 
-    try {
-      const response = await fetch(`${BaseUrl}/login`, {
-        method: "POST",
-        body: JSON.stringify({ username: userName, password }),
-        headers: { "Content-type": "application/json" },
-      });
-      if (!response.ok) {
-        setError("Wrong username or password!!!");
-        return;
-      }
-      const user = await response.json();
+    const user = await AuthService.loginUser({ username: userName, password }, setError);
+    if (user) {
       setUser(user);
       setIsLogged(true);
-    } catch (e) {
-      console.log({ message: e.message });
-      setError("Network error! Check connection!!!");
     }
   }
 

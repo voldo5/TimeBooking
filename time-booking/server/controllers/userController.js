@@ -16,7 +16,7 @@ class userController {
             const rolesArr = roles.map((query) => query.value)
 
             console.log(rolesArr)
-            res.json(rolesArr);
+            res.status(200).json(rolesArr);
         }
         catch (e) {
             console.log("Rote /server/roles don't work")
@@ -26,7 +26,7 @@ class userController {
 
     async getUsers(req, res) {
         try {
-            const users = await User.find()
+            const users = await User.find() 
             if (!users) {
                 return res.status(400).json({ message: "Users not found" })
             }
@@ -35,8 +35,7 @@ class userController {
                 return { username: user.username, role: user.role, id: user._id }
             })
 
-            console.log(users)
-            res.json(usersData);
+            res.status(200).json(usersData);
         }
         catch (e) {
             console.log("Rote /server/users don't work")

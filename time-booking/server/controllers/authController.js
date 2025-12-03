@@ -1,17 +1,8 @@
 const User = require("../models/User")
+const tokenService = require("../service/tokenService")
+
 const bcrypt = require("bcryptjs")
-const jwt = require('jsonwebtoken');
 
-const secret = process.env.JWT_SECRET
-
-
-function generateAccesToken(id, roles) {
-    const payload = {
-        id,
-        roles
-    }
-    return jwt.sign(payload, secret, { expiresIn: "24h" })
-}
 
 class authController {
     async login(req, res) {
@@ -22,14 +13,17 @@ class authController {
             if (!user) {
                 return res.status(400).json({ message: `User ${username} not found` })
             }
-            const validPassword = bcrypt.compareSync(password, user.password);
-            if (!validPassword) {
+            const isValidPassword = bcrypt.compareSync(password, user.password);
+            if (!isValidPassword) {
                 return res.status(400).json({ message: `Wrong password` })
             }
 
-            const token = generateAccesToken(user._id, user.role)
+            const { accessToken, refreshToken } = tokenService.generateTokens({ id: user._id, role: user.role })
+            await tokenService.saveToken(user._id, refreshToken)
+            res.cookie('refreshToken', refreshToken, { maxAge: 30 * 24 * 60 * 60 * 1000, httpOnly: true })
+
             console.log(`User Logged in: ${user.username}`)
-            return res.json({ token, username: user.username, role: user.role, id: user._id })
+            return res.status(200).json({ tokens: { accessToken, refreshToken }, username: user.username, role: user.role, id: user._id })
         }
         catch (e) {
             console.log("Rote /server/login don't work")
@@ -39,7 +33,12 @@ class authController {
 
     async logout(req, res) {
         try {
+            const { refreshToken } = req.cookies
+            await tokenService.removeToken(refreshToken)
+            res.clearCookie('refreshToken', refreshToken)
 
+            console.log(`User logged out`)
+            return res.status(200).json({ message: "User logged out" })
         }
         catch (e) {
             console.log("Rote /server/logout don't work")
@@ -49,7 +48,18 @@ class authController {
 
     async refresh(req, res) {
         try {
+            const { refreshToken } = req.cookies
+            console.log(refreshToken)
+            const userData = await tokenService.refreshTokens(refreshToken)
 
+            console.log(userData)
+            if (!userData) {
+                return res.status(401).json({ message: "Unauthorized" })
+            }
+            res.cookie('refreshToken', userData.tokens.refreshToken, { maxAge: 30 * 24 * 60 * 60 * 1000, httpOnly: true })
+
+            console.log(`Token refreshed`)
+            return res.status(200).json(userData)
         }
         catch (e) {
             console.log("Rote /server/refresh don't work")

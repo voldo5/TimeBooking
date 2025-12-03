@@ -11,57 +11,72 @@ import pages from "@/config/pages";
 // import { users as initialUsers } from "@config/users";
 // import { generateRecords } from "@utils/generateRecords";
 import { useState, useEffect } from "react";
+import RecordService from "@services/recordService";
+import UserService from "@services/userService";
+import AuthService from "@services/authService";
 
 function PrivateRoute({ isLogged, children }) {
   return isLogged ? children : <Navigate to="/auth" />;
 }
 
-const BaseUrl = "http://localhost:5000/server";
-
 function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [isLogged, setIsLogged] = useState(false);
-  const [user, setUser] = useState();
-  const [users, setUsers] = useState();
+  const [user, setUser] = useState(null);
+  const [users, setUsers] = useState([]);
   // const [data, setData] = useState(generateRecords(50, "Admin"));
-  const [data, setData] = useState();
+  const [data, setData] = useState([]);
 
   useEffect(() => {
-    const fetchUsers = async () => {
-      setIsLoading(true);
-      try {
-        const response = await fetch(`${BaseUrl}/users`, { 
-          method: "GET",
-        });
-        const users = await response.json();
-
-        setUsers(users);
-        setUser(users[0]);
-        setIsLoading(false);
-      } catch (e) {
-        console.log({ message: e.message });
-      }
-    }; 
-
-    fetchUsers();
-  }, [users?.length]);
-
-  useEffect(() => {
-    const fetchRecords = async () => {
-      try {
-        const response = await fetch(`${BaseUrl}/records`, {
-          method: "GET",
-        });
-        const records = await response.json();
-
-        setData(records);
-      } catch (e) {
-        console.log({ message: e.message });
+    const checkIsAuth = async () => {
+      if (localStorage.getItem("accessToken")) {
+        const res = await AuthService.checkAuth();
+        if (res?.success) {
+          setIsLogged(true);
+          if (res.data?.username) {
+            setUser({
+              username: res.data.username,
+              role: res.data.role,
+              id: res.data.id,
+            });
+          }
+        }
       }
     };
 
-    fetchRecords();
-  }, [data?.length]);
+    checkIsAuth();
+  }, []);
+
+  useEffect(() => {
+    if (!isLogged) {
+      return;
+    }
+    const fetchData = async () => {
+      const users = await UserService.getUsers();
+
+      if (users?.message) {
+        return;
+      }
+      setUsers(users);
+    };
+
+    fetchData();
+  }, [users?.length, isLogged]);
+
+  useEffect(() => {
+    if (!isLogged) {
+      return;
+    }
+    const fetchData = async () => {
+      const records = await RecordService.getRecords();
+      if (records?.message) {
+        return;
+      }
+      setData(records);
+    };
+
+    fetchData();
+  }, [data?.length, isLogged]);
 
   return (
     <Router>

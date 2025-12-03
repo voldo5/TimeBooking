@@ -1,13 +1,13 @@
 const Record = require("../models/Record")
-
+const { getLocalDate } = require("../utils/generateDate")
 
 
 class recordController {
-    async getRecords(req, res) {
+    async getRecords(req, res) { 
         try {
             let records = await Record.find()
 
-              if (!records) {
+            if (!records) {
                 return res.status(400).json({ message: "Records not found" })
             }
 
@@ -23,7 +23,7 @@ class recordController {
                 }
             })
             console.log("All records sent")
-            res.json(recordsData);
+            res.status(200).json(recordsData);
         }
         catch (e) {
             console.log("Rote /server/records don't work")
