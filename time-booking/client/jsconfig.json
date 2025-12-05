@@ -8,6 +8,7 @@
       "@config/*": ["config/*"],
       "@pages/*": ["pages/*"],
       "@services/*": ["services/*"],
+      "@store/*": ["src/store/*"],
       "@utils/*": ["utils/*"],
       "@ui/*": ["ui/*"],
       "@hooks/*": ["hooks/*"]

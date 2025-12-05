@@ -7,7 +7,7 @@ function FilterPanel({ filters, setFilters, user }) {
     if (user.role !== "Admin") {
       setFilters((filters) => ({ ...filters, createdBy: user.username }));
     }
-  }, [user.role, user.username, setFilters]);
+  }, [user?.role, user?.username, setFilters]);
 
   return (
     <div className="filterPanel">

@@ -6,22 +6,25 @@ import { recordFormConfig } from "@config/formConfigs";
 // import { roles } from "@config/roles";
 import { useMemo, useState } from "react";
 import RecordService from "@services/recordService";
+import { useUserStore, useRecordStore } from "@store/store";
 import "./DatePage.css";
 
-
-function DatePage({ data, setData, user }) {
+function DatePage() {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [config, setConfig] = useState(recordFormConfig);
 
+  const authUser = useUserStore((state) => state.authUser);
+  const data = useRecordStore((state) => state.records);
+
   const records = useMemo(() => {
-    if (user.role === "User") {
-      return data.filter((record) => record.createdBy === user.username);
+    if (authUser.role === "User") {
+      return data.filter((record) => record.createdBy === authUser.username);
     }
     return data;
-  }, [data, user]);
+  }, [data, authUser]);
 
   const daysRecords = useMemo(() => {
     if (!selectedDate) {
@@ -106,33 +109,15 @@ function DatePage({ data, setData, user }) {
   }
 
   async function addRecord(newRecord, setError) {
-    const response = await RecordService.createNewRecord(newRecord, setError);
-    if (response?.message) {
-      console.log(response);
-      return;
-    }
-
-    setData((data) => [newRecord, ...data]);
+    await RecordService.createNewRecord(newRecord, setError);
   }
 
   async function updateRecord(updatedRecord, setError) {
-    const response = await RecordService.editRecord(updatedRecord, setError);
-    if (response?.message) {
-      console.log(response);
-      return;
-    }
-    setData((data) =>
-      data.map((rec) => (rec.id === updatedRecord.id ? updatedRecord : rec))
-    );
+    await RecordService.editRecord(updatedRecord, setError);
   }
 
-  async function deleteRecord(deletedRecordID) {
-    const response = await RecordService.deleteExistingRecord(deletedRecordID);
-    if (response?.message) {
-      console.log(response);
-      return;
-    }
-    setData((data) => data.filter((rec) => rec.id !== deletedRecordID));
+  async function deleteRecord(deletedRecord) {
+    await RecordService.deleteExistingRecord(deletedRecord);
   }
 
   return (
@@ -159,7 +144,7 @@ function DatePage({ data, setData, user }) {
       )}
       {creatorOpen && (
         <RecordForm
-          user={user}
+          user={authUser}
           setIsOpen={setCreatorOpen}
           initialData={editingRecord}
           onClose={closeCreator}

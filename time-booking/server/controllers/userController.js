@@ -26,7 +26,7 @@ class userController {
 
     async getUsers(req, res) {
         try {
-            const users = await User.find() 
+            const users = await User.find()
             if (!users) {
                 return res.status(400).json({ message: "Users not found" })
             }
@@ -53,12 +53,10 @@ class userController {
             }
             const hashPassword = bcrypt.hashSync(`${password}`, 7);
 
-            const newUser = new User({ username, password: hashPassword, role: userRole.value })
-
-            await User.insertOne(newUser)
+            const newUser = await User.insertOne(new User({ username, password: hashPassword, role: userRole.value }))
 
             console.log(`User ${newUser.username} added`)
-            res.status(200).json({ message: `User ${newUser.username}  added` });
+            res.status(200).json({ username: newUser.username, role: newUser.role, id: newUser._id });
         }
         catch (e) {
             console.log("Rote /server/user don't work")
@@ -82,11 +80,10 @@ class userController {
             }
 
             const hashPassword = bcrypt.hashSync(`${password}`, 7);
-            const updatedUser = { username, password: hashPassword, role: userRole.value }
-            await User.findByIdAndUpdate(id, updatedUser)
+            await User.findByIdAndUpdate(id, { username, password: hashPassword, role: userRole.value })
 
             console.log(`User ${username} updated`)
-            res.status(200).json({ message: `User ${username} updated` });
+            res.status(200).json({ username, role, id });
         }
         catch (e) {
             console.log("Rote /server/user/:id don't work")
@@ -96,17 +93,16 @@ class userController {
 
     async deleteUser(req, res) {
         try {
-            const id = req.params.id
+            const id = req.params.id 
 
             if (!id) {
                 return res.status(400).json({ message: `User id are required` });
             }
 
             const deletedUser = await User.findByIdAndDelete(id)
-            const oldUsername = deletedUser.username
 
-            console.log(`User ${oldUsername} deleted`)
-            res.status(200).json({ message: `User ${oldUsername} deleted` });
+            console.log(`User ${deletedUser.username} deleted`)
+            res.status(200).json({ username: deletedUser.username, role: deletedUser.role, id: deletedUser._id });
         }
         catch (e) {
             console.log("Rote /server/user/:id don't work")

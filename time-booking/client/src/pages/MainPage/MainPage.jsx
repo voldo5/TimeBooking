@@ -1,15 +1,20 @@
 import RecordForm from "@components/RecordForm/RecordForm";
+import Loader from "@components/Loader/Loader";
 import Table from "@/components/Table/Table";
 import FilterPanel from "@components/FilterPanel/FilterPanel";
 import { recordFormConfig } from "@config/formConfigs";
 import { useState } from "react";
 import RecordService from "@services/recordService";
+import { useUserStore, useRecordStore } from "@store/store";
 import "./MainPage.css";
 
-function MainPage({ user, data, setData }) {
+function MainPage({ isLoading }) {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [filters, setFilters] = useState({});
+
+  const authUser = useUserStore((state) => state.authUser);
+  const records = useRecordStore((state) => state.records);
 
   const columns = [
     {
@@ -64,7 +69,7 @@ function MainPage({ user, data, setData }) {
           </button>
           <button
             className="deleteButton"
-            onClick={() => deleteRecord(row.original.id)}
+            onClick={() => deleteRecord(row.original)}
           >
             Delete
           </button>
@@ -89,46 +94,33 @@ function MainPage({ user, data, setData }) {
   }
 
   async function addRecord(newRecord, setError) {
-    const response = await RecordService.createNewRecord(newRecord, setError);
-    if (response?.message) {
-      console.log(response);
-      return;
-    }
-
-    setData((data) => [newRecord, ...data]);
+    await RecordService.createNewRecord(newRecord, setError);
   }
 
   async function updateRecord(updatedRecord, setError) {
-    const response = await RecordService.editRecord(updatedRecord, setError);
-    if (response?.message) {
-      console.log(response);
-      return;
-    }
-    setData((data) =>
-      data.map((rec) => (rec.id === updatedRecord.id ? updatedRecord : rec))
-    );
+    await RecordService.editRecord(updatedRecord, setError);
   }
 
-  async function deleteRecord(deletedRecordID) {
-    const response = await RecordService.deleteExistingRecord(deletedRecordID);
-    if (response?.message) {
-      console.log(response);
-      return;
-    }
-    setData((data) => data.filter((rec) => rec.id !== deletedRecordID));
+  async function deleteRecord(deletedRecord) {
+    await RecordService.deleteExistingRecord(deletedRecord);
   }
 
   return (
     <div className="mainContainer">
       <h1>Main Page</h1>
-      <FilterPanel filters={filters} setFilters={setFilters} user={user} />
-      <Table data={data} columns={columns} filters={filters} />
+      <FilterPanel filters={filters} setFilters={setFilters} user={authUser} />
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <Table data={records} columns={columns} filters={filters} />
+      )}
       <button onClick={openCreator} className="recordFormButton">
         +
       </button>
+
       {creatorOpen && (
         <RecordForm
-          user={user}
+          user={authUser}
           setIsOpen={setCreatorOpen}
           initialData={editingRecord}
           onClose={closeCreator}

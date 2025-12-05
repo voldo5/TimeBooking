@@ -1,27 +1,19 @@
 const Record = require("../models/Record")
-const { getLocalDate } = require("../utils/generateDate")
+const { formatRecord } = require("../utils/generateRecords")
+
 
 
 class recordController {
-    async getRecords(req, res) { 
+    async getRecords(req, res) {
         try {
             let records = await Record.find()
 
             if (!records) {
                 return res.status(400).json({ message: "Records not found" })
             }
+            const recordsData = records.map(formatRecord)
 
-            const recordsData = records.map((record) => {
-                return {
-                    id: record._id,
-                    date: getLocalDate(record.date),
-                    project: record.project,
-                    task: record.task,
-                    effort: record.effort,
-                    comment: `comment to record ${record._id}`,
-                    createdBy: record.createdBy,
-                }
-            })
+
             console.log("All records sent")
             res.status(200).json(recordsData);
         }
@@ -39,16 +31,11 @@ class recordController {
                 return res.status(400).json({ message: "Failed to add record" })
             }
 
-            if (!newRecord.comment) {
-                newRecord.comment = `comment to booking ${newRecord.id}`;
-            }
+            const newRecordData = await Record.insertOne(newRecord)
+            const newFormatedData = formatRecord(newRecordData)
 
-            console.log(newRecord)
-            await Record.insertOne(newRecord)
-
-
-            console.log("Record added")
-            res.status(200).json({ message: "Record added" });
+            console.log(`Record added ${newFormatedData}`)
+            res.status(200).json(newFormatedData);
         }
         catch (e) {
             console.log("Rote /server/record' don't work")
@@ -65,10 +52,10 @@ class recordController {
                 return res.status(400).json({ message: `Record id and updated data are required` });
             }
 
-            await Record.findByIdAndUpdate(id, updatedRecord)
+            await Record.findByIdAndUpdate(id, updatedRecord);
 
             console.log(`Record that was created by ${updatedRecord.createdBy} at ${updatedRecord.date} updated`)
-            res.status(200).json({ message: `Record that was created by ${updatedRecord.createdBy} at ${updatedRecord.date}  updated` });
+            res.status(200).json(updatedRecord);
         }
         catch (e) {
             console.log("Rote /server/record/id don't work")
@@ -81,13 +68,14 @@ class recordController {
             const id = req.params.id
 
             if (!id) {
-                return res.status(400).json({ message: `Record id are required` });
+                return res.status(400).json({ message: `Record id are required` }); 
             }
 
-            const deletedUser = await Record.findByIdAndDelete(id)
+            const deletedRecord = await Record.findByIdAndDelete(id)
+            const newFormatedData = formatRecord(deletedRecord)
 
-            console.log(`Record that was created by ${deletedUser.createdBy} at ${deletedUser.date} deleted`)
-            res.status(200).json({ message: `Record that was created by ${deletedUser.createdBy} at ${deletedUser.date}  deleted` });
+            console.log(`Record that was created by ${deletedRecord.createdBy} at ${deletedRecord.date} deleted`)
+            res.status(200).json(newFormatedData);
         }
         catch (e) {
             console.log("Rote /server/record/id don't work")

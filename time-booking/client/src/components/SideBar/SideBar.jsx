@@ -3,9 +3,12 @@ import ExitIcon from "@assets/ExitIcon";
 // import { roles } from "@config/roles";
 import pages from "@config/pages";
 import AuthService from "@services/authService";
+import { useUserStore } from "@store/store";
 import "./SideBar.css";
 
-function SideBar({ user, isLogged, setIsLogged }) {
+function SideBar({ isLogged, setIsLogged }) {
+  const authUser = useUserStore((state) => state.authUser);
+
   async function logOut() {
     const res = await AuthService.logOutUser();
     console.log(res);
@@ -18,14 +21,14 @@ function SideBar({ user, isLogged, setIsLogged }) {
   return (
     <nav className="sideBarConatiner">
       <h2>Time Booking</h2>
-      <p>Welcome {user?.username}</p>
+      <p>Welcome {authUser.username}</p>
       <span onClick={logOut}>
         <ExitIcon className={"exitIcon"} size={25} />
       </span>
 
       <ul>
         {pages.map((page, index) => {
-          if (page.permission === "Admin" && user?.role !== "Admin") {
+          if (page.permission === "Admin" && authUser.role !== "Admin") {
             return null;
           }
 

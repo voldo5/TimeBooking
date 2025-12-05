@@ -11,21 +11,22 @@ import pages from "@/config/pages";
 // import { users as initialUsers } from "@config/users";
 // import { generateRecords } from "@utils/generateRecords";
 import { useState, useEffect } from "react";
+
 import RecordService from "@services/recordService";
 import UserService from "@services/userService";
 import AuthService from "@services/authService";
+
+import { useLoadStore } from "@store/store";
 
 function PrivateRoute({ isLogged, children }) {
   return isLogged ? children : <Navigate to="/auth" />;
 }
 
 function App() {
-  const [isLoading, setIsLoading] = useState(false);
+  const isLoading = useLoadStore((state) => state.isLoading);
+  // const setLoading = useLoadStore((state) => state.setLoading);
+
   const [isLogged, setIsLogged] = useState(false);
-  const [user, setUser] = useState(null);
-  const [users, setUsers] = useState([]);
-  // const [data, setData] = useState(generateRecords(50, "Admin"));
-  const [data, setData] = useState([]);
 
   useEffect(() => {
     const checkIsAuth = async () => {
@@ -33,13 +34,6 @@ function App() {
         const res = await AuthService.checkAuth();
         if (res?.success) {
           setIsLogged(true);
-          if (res.data?.username) {
-            setUser({
-              username: res.data.username,
-              role: res.data.role,
-              id: res.data.id,
-            });
-          }
         }
       }
     };
@@ -52,37 +46,26 @@ function App() {
       return;
     }
     const fetchData = async () => {
-      const users = await UserService.getUsers();
-
-      if (users?.message) {
-        return;
-      }
-      setUsers(users);
+      await UserService.getUsers();
     };
 
     fetchData();
-  }, [users?.length, isLogged]);
+  }, [isLogged]);
 
   useEffect(() => {
     if (!isLogged) {
       return;
     }
     const fetchData = async () => {
-      const records = await RecordService.getRecords();
-      if (records?.message) {
-        return;
-      }
-      setData(records);
+      await RecordService.getRecords();
     };
 
     fetchData();
-  }, [data?.length, isLogged]);
+  }, [isLogged]);
 
   return (
     <Router>
-      {isLogged && (
-        <SideBar user={user} isLogged={isLogged} setIsLogged={setIsLogged} />
-      )}
+      {isLogged && <SideBar isLogged={isLogged} setIsLogged={setIsLogged} />}
       <main
         style={{
           marginLeft: isLogged ? "290px" : "0px",
@@ -93,16 +76,11 @@ function App() {
           {pages.map((Page) => {
             return (
               <Route
+                key={Page.path}
                 path={Page.path}
                 element={
                   <PrivateRoute isLogged={isLogged}>
-                    <Page.content
-                      user={user}
-                      data={data}
-                      setData={setData}
-                      users={users}
-                      setUsers={setUsers}
-                    />
+                    <Page.content isLoading={isLoading} />
                   </PrivateRoute>
                 }
               />
@@ -110,13 +88,7 @@ function App() {
           })}
           <Route
             path="/auth"
-            element={
-              <AuthPage
-                isLogged={isLogged}
-                setIsLogged={setIsLogged}
-                setUser={setUser}
-              />
-            }
+            element={<AuthPage isLogged={isLogged} setIsLogged={setIsLogged} />}
           />
         </Routes>
       </main>

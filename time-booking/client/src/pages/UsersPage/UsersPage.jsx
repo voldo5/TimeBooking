@@ -4,12 +4,14 @@ import Table from "@/components/Table/Table";
 import { userFormConfig } from "@config/formConfigs";
 import { useState } from "react";
 import UserService from "@services/userService";
+import { useUserStore } from "@store/store";
 import "./UsersPage.css";
 
-
-function UsersPage({ user, users, setUsers }) {
+function UsersPage() {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
+  const users = useUserStore((state) => state.users);
+  const authUser = useUserStore((state) => state.authUser);
   // const [filters, setFilters] = useState({});
 
   const columns = [
@@ -34,7 +36,7 @@ function UsersPage({ user, users, setUsers }) {
           </button>
           <button
             className="deleteButton"
-            onClick={() => deleteRecord(row.original.id)}
+            onClick={() => deleteRecord(row.original)}
           >
             Delete
           </button>
@@ -59,38 +61,15 @@ function UsersPage({ user, users, setUsers }) {
   }
 
   async function addRecord(newRecord, setError) {
-    const response = await UserService.createNewUser(newRecord, setError);
-
-    if (response?.message) {
-      console.log(response);
-      return;
-    }
-
-    setUsers((data) => [newRecord, ...data]);
+    await UserService.createNewUser(newRecord, setError);
   }
 
   async function updateRecord(updatedRecord, setError) {
-    const response = await UserService.editUser(updatedRecord, setError);
-
-    if (response?.message) {
-      console.log(response);
-      return;
-    }
-
-    setUsers((data) =>
-      data.map((rec) => (rec.id === updatedRecord.id ? updatedRecord : rec))
-    );
+    await UserService.editUser(updatedRecord, setError);
   }
 
-  async function deleteRecord(deletedRecordID) {
-    const response = await UserService.deleteExistingUser(deletedRecordID);
-
-    if (response?.message) {
-      console.log(response);
-      return;
-    }
-
-    setUsers((data) => data.filter((rec) => rec.id !== deletedRecordID));
+  async function deleteRecord(deletedRecord) {
+    await UserService.deleteExistingUser(deletedRecord);
   }
 
   return (
@@ -103,7 +82,7 @@ function UsersPage({ user, users, setUsers }) {
       </button>
       {creatorOpen && (
         <RecordForm
-          user={user}
+          user={authUser}
           setIsOpen={setCreatorOpen}
           initialData={editingRecord}
           onClose={closeCreator}

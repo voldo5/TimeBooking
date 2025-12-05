@@ -1,5 +1,22 @@
-const { getTodayDateString, getRandomDate } = require("./generateDate")
+const { getTodayDateString, getRandomDate, getLocalDate } = require("./generateDate")
 const { getRandomIntFromTo } = require("./generateRandomNumber")
+
+const projectNames = [
+    "General-Activities",
+    "Timebooking Prj",
+    "Database-connect",
+    "GitHub Mastering",
+];
+
+
+const taskNames = [
+    "Learn Js",
+    "Learn Html",
+    "Learn Css",
+    "Gui design",
+    "Coding Tasks",
+    "Communication",
+];
 
 
 function generateRecord(username) {
@@ -30,25 +47,22 @@ function generateRecords(count, username) {
     return records;
 }
 
+function formatRecord(record) {
+    const comment = record.comment ? record.comment : `comment to record ${record._id}`
 
-const projectNames = [
-    "General-Activities",
-    "Timebooking Prj",
-    "Database-connect",
-    "GitHub Mastering",
-];
-
-
-const taskNames = [
-    "Learn Js",
-    "Learn Html",
-    "Learn Css",
-    "Gui design",
-    "Coding Tasks",
-    "Communication",
-];
-
+    console.log(comment)
+    return {
+        id: record._id,
+        date: getLocalDate(record.date),
+        project: record.project,
+        task: record.task,
+        effort: record.effort,
+        comment,
+        createdBy: record.createdBy,
+    }
+}
 
 module.exports = {
     generateRecords,
+    formatRecord,
 }

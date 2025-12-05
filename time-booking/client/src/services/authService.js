@@ -1,7 +1,11 @@
 import api from "./api"
 
+import { useUserStore } from "@store/store";
+
 
 class AuthService {
+
+
     async loginUser({ username, password }, setError) {
         try {
             const response = await api.post('/login', { username, password })
@@ -28,7 +32,7 @@ class AuthService {
             if (!res?.error) {
                 localStorage.removeItem("accessToken")
             }
- 
+
             return res
         } catch (e) {
             return { message: e.message, res: e.response };
@@ -39,11 +43,17 @@ class AuthService {
         try {
             const res = await api.get('/refresh')
             const tokens = res?.data?.tokens
+
+
             if (tokens?.accessToken) {
                 localStorage.setItem('accessToken', tokens.accessToken)
+                useUserStore.getState().setAuthUser({
+                    username: res.data.username,
+                    role: res.data.role,
+                    id: res.data.id,
+                })
                 return { success: true, data: res.data }
             }
-            
 
         } catch (e) {
             return { message: e.message, res: e.response, success: false };

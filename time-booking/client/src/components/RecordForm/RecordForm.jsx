@@ -98,7 +98,6 @@ function RecordForm({
           id: initialData?.id,
           createdBy: user.username,
           ...formValues,
-          // recordId: initialData?.recordId || recordId,
         })
       : (record = {
           id: initialData?.id,
