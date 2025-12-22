@@ -69,6 +69,10 @@
   padding-left: 20px;
 }
 
+.table th:last-child {
+  width: 20px;
+}
+
 .table tbody tr {
   border-bottom: 1px solid #ccc;
 }

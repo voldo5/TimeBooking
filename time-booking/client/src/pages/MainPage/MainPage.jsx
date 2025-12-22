@@ -1,11 +1,17 @@
 import RecordForm from "@components/RecordForm/RecordForm";
 import Loader from "@components/Loader/Loader";
 import Table from "@/components/Table/Table";
+import CreateRecordButton from "@components/CreateRecordButton/CreateRecordButton";
 import FilterPanel from "@components/FilterPanel/FilterPanel";
-import { recordFormConfig } from "@config/formConfigs";
-import { useState } from "react";
+import { getRecordFormConfig } from "@config/formConfigs";
+import { useMemo, useState } from "react";
 import RecordService from "@services/recordService";
-import { useUserStore, useRecordStore } from "@store/store";
+import {
+  useUserStore,
+  useRecordStore,
+  useProjectStore,
+  useTaskStore,
+} from "@store/store";
 import "./MainPage.css";
 
 function MainPage({ isLoading }) {
@@ -15,68 +21,78 @@ function MainPage({ isLoading }) {
 
   const authUser = useUserStore((state) => state.authUser);
   const records = useRecordStore((state) => state.records);
+  const projects = useProjectStore((state) => state.projects);
+  const tasks = useTaskStore((state) => state.tasks);
 
-  const columns = [
-    {
-      accessorKey: "date",
-      header: "Date",
-      size: 100,
-      filterFn: (row, columnId, filterValue) => {
-        const { from, to } = filterValue || {};
+  const recordFormConfig = useMemo(
+    () => getRecordFormConfig(projects, tasks),
+    [projects, tasks]
+  );
 
-        if (!from && !to) return true;
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: "date",
+        header: "Date",
+        size: 100,
+        filterFn: (row, columnId, filterValue) => {
+          const { from, to } = filterValue || {};
 
-        const rowDate = new Date(row.getValue(columnId));
+          if (!from && !to) return true;
 
-        if (from && rowDate < new Date(from)) return false;
-        if (to && rowDate > new Date(to)) return false;
+          const rowDate = new Date(row.getValue(columnId));
 
-        return true;
+          if (from && rowDate < new Date(from)) return false;
+          if (to && rowDate > new Date(to)) return false;
+
+          return true;
+        },
       },
-    },
-    {
-      accessorKey: "project",
-      header: "Project",
-    },
-    {
-      accessorKey: "task",
-      header: "Task",
-    },
-    {
-      accessorKey: "effort",
-      header: "Effort",
-      size: 70,
-    },
-    {
-      accessorKey: "comment",
-      header: "Comment",
-      size: 300,
-    },
-    {
-      accessorKey: "createdBy",
-      header: "CreatedBy",
-    },
-    {
-      id: "command",
-      header: "Command",
-      cell: ({ row }) => (
-        <div className="comButtons">
-          <button
-            className="editButton"
-            onClick={() => openEditorWithRecord(row.original)}
-          >
-            Edit
-          </button>
-          <button
-            className="deleteButton"
-            onClick={() => deleteRecord(row.original)}
-          >
-            Delete
-          </button>
-        </div>
-      ),
-    },
-  ];
+      {
+        accessorKey: "project",
+        header: "Project",
+      },
+      {
+        accessorKey: "task",
+        header: "Task",
+      },
+      {
+        accessorKey: "effort",
+        header: "Effort",
+        size: 70,
+      },
+      {
+        accessorKey: "comment",
+        header: "Comment",
+        size: 300,
+      },
+      {
+        accessorKey: "createdBy",
+        header: "CreatedBy",
+      },
+      {
+        id: "command",
+        header: "Command",
+        cell: ({ row }) => (
+          <div className="comButtons">
+            <button
+              className="editButton"
+              onClick={() => openEditorWithRecord(row.original)}
+            >
+              Edit
+            </button>
+            <button
+              className="deleteButton"
+              onClick={() => deleteRecord(row.original)}
+            >
+              Delete
+            </button>
+          </div>
+        ),
+      },
+    ],
+    []
+  );
 
   function openCreator() {
     setEditingRecord(null);
@@ -114,9 +130,7 @@ function MainPage({ isLoading }) {
       ) : (
         <Table data={records} columns={columns} filters={filters} />
       )}
-      <button onClick={openCreator} className="recordFormButton">
-        +
-      </button>
+      <CreateRecordButton openCreator={openCreator} />
 
       {creatorOpen && (
         <RecordForm

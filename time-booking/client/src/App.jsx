@@ -8,13 +8,14 @@ import {
 import AuthPage from "@/pages/AuthPage/AuthPage";
 import SideBar from "@/components/SideBar/SideBar";
 import pages from "@/config/pages";
-// import { users as initialUsers } from "@config/users";
-// import { generateRecords } from "@utils/generateRecords";
 import { useState, useEffect } from "react";
 
 import RecordService from "@services/recordService";
 import UserService from "@services/userService";
 import AuthService from "@services/authService";
+import ProjectService from "@services/projectService";
+import TaskService from "@services/taskService";
+import RoleService from "@services/roleService";
 
 import { useLoadStore } from "@store/store";
 
@@ -24,7 +25,6 @@ function PrivateRoute({ isLogged, children }) {
 
 function App() {
   const isLoading = useLoadStore((state) => state.isLoading);
-  // const setLoading = useLoadStore((state) => state.setLoading);
 
   const [isLogged, setIsLogged] = useState(false);
 
@@ -47,17 +47,10 @@ function App() {
     }
     const fetchData = async () => {
       await UserService.getUsers();
-    };
-
-    fetchData();
-  }, [isLogged]);
-
-  useEffect(() => {
-    if (!isLogged) {
-      return;
-    }
-    const fetchData = async () => {
       await RecordService.getRecords();
+      await ProjectService.getProjects();
+      await TaskService.getTasks();
+      await RoleService.getRoles();
     };
 
     fetchData();

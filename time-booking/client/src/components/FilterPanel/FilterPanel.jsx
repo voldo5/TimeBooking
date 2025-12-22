@@ -1,8 +1,11 @@
-import { projectNames, taskNames } from "@config/dataForRecords";
+import { useProjectStore, useTaskStore } from "@store/store";
 import { useEffect } from "react";
 import "./FilterPanel.css";
 
 function FilterPanel({ filters, setFilters, user }) {
+  const projectNames = useProjectStore((state) => state.projects);
+  const taskNames = useTaskStore((state) => state.tasks);
+
   useEffect(() => {
     if (user.role !== "Admin") {
       setFilters((filters) => ({ ...filters, createdBy: user.username }));

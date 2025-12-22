@@ -28,7 +28,7 @@ input {
   font-size: 18px;
 }
 
-input[type="text"] {
+.authConatainer input[type="text"] {
   width: 100%;
   padding: 12px;
   margin: 8px 0;

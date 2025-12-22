@@ -1,6 +1,5 @@
 import { useState } from "react";
 import CloseButton from "@components/CloseButton/CloseButton";
-// import { generateID } from "@utils/generateId";
 import "./RecordForm.css";
 
 function RecordForm({
@@ -43,10 +42,16 @@ function RecordForm({
         />
       );
     } else if (field.type === "select") {
+      const disableSelectOnEdit =
+        initialData &&
+        config?.page === "Projects/Tasks" &&
+        field.name === "type";
+
       return (
         <select
           value={formValues[field.name]}
           onChange={(e) => handleChange(field.name, e.target.value)}
+          disabled={disableSelectOnEdit}
         >
           {field.options.map((option, index) => (
             <option value={option} key={index}>
@@ -92,17 +97,23 @@ function RecordForm({
     }
 
     let record;
-
-    config.page === "Main"
-      ? (record = {
-          id: initialData?.id,
-          createdBy: user.username,
-          ...formValues,
-        })
-      : (record = {
-          id: initialData?.id,
-          ...formValues,
-        });
+    if (config.page === "Main") {
+      record = {
+        id: initialData?.id || "",
+        createdBy: user.username || "",
+        ...formValues,
+      };
+    } else if (config.page === "Users") {
+      record = {
+        id: initialData?.id || "",
+        ...formValues,
+      };
+    } else if (config.page === "Projects/Tasks") {
+      record = {
+        oldData: initialData?.name || "",
+        ...formValues,
+      };
+    }
 
     if (initialData) {
       onUpdate(record, setError);

@@ -1,0 +1,9 @@
+.tablesRow {
+  display: flex;
+  gap: 20px;
+}
+
+.tableBlock {
+  flex: 1;
+}
+

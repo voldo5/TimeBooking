@@ -16,8 +16,7 @@ class recordController {
 
             console.log("All records sent")
             res.status(200).json(recordsData);
-        }
-        catch (e) {
+        } catch (e) {
             console.log("Rote /server/records don't work")
             res.status(400).json({ message: "Server error", error: e.message });
         }
@@ -36,8 +35,7 @@ class recordController {
 
             console.log(`Record added ${newFormatedData}`)
             res.status(200).json(newFormatedData);
-        }
-        catch (e) {
+        } catch (e) {
             console.log("Rote /server/record' don't work")
             res.status(400).json({ message: "Server error", error: e.message });
         }
@@ -56,8 +54,7 @@ class recordController {
 
             console.log(`Record that was created by ${updatedRecord.createdBy} at ${updatedRecord.date} updated`)
             res.status(200).json(updatedRecord);
-        }
-        catch (e) {
+        } catch (e) {
             console.log("Rote /server/record/id don't work")
             res.status(400).json({ message: "Server error", error: e.message });
         }
@@ -68,7 +65,7 @@ class recordController {
             const id = req.params.id
 
             if (!id) {
-                return res.status(400).json({ message: `Record id are required` }); 
+                return res.status(400).json({ message: `Record id are required` });
             }
 
             const deletedRecord = await Record.findByIdAndDelete(id)
@@ -76,8 +73,7 @@ class recordController {
 
             console.log(`Record that was created by ${deletedRecord.createdBy} at ${deletedRecord.date} deleted`)
             res.status(200).json(newFormatedData);
-        }
-        catch (e) {
+        } catch (e) {
             console.log("Rote /server/record/id don't work")
             res.status(400).json({ message: "Server error", error: e.message });
         }

@@ -14,15 +14,7 @@ function Table({ data, filters, columns }) {
   const [sorting, setSorting] = useState([]);
 
   const columnFilters = useMemo(() => {
-    //   [
-    //   { id: "project", value: filters.project || "" },
-    //   { id: "task", value: filters.task || "" },
-    //   { id: "effort", value: filters.effort || "" },
-    //   { id: "comment", value: filters.comment || "" },
-    //   { id: "createdBy", value: filters.createdBy || "" },
-    //   { id: "date", value: filters.date || "" },
-    // ],
-    if (filters) {
+     if (filters) {
       const regularFilter = Object.entries(filters)
         .filter(([id]) => id !== "fromDate" && id !== "toDate")
         .map(([id, value]) => ({

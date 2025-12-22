@@ -24,3 +24,26 @@ export const useLoadStore = create((set) => ({
     // toggleLoader: () => set((state) => ({ isLoading: !state.isLoading })),
     setLoading: (value) => set({ isLoading: value }),
 }))
+
+
+export const useProjectStore = create((set) => ({
+    projects: [],
+    setProjects: (newProjects) => set({ projects: [...newProjects] }),
+    addProject: (newProject) => set((state) => ({ projects: [...state.projects, newProject] })),
+    updateProject: (updatedProject) => set((state) => ({ projects: state.projects.map((proj) => (proj === updatedProject.oldData ? updatedProject.name : proj)) })),
+    deleteProject: (deleted) => set((state) => ({ projects: state.projects.filter((proj) => proj !== deleted.name) })),
+}))
+
+export const useTaskStore = create((set) => ({
+    tasks: [],
+    setTasks: (newTasks) => set({ tasks: [...newTasks] }),
+    addTask: (newTask) => set((state) => ({ tasks: [...state.tasks, newTask] })),
+    updateTask: (updatedTask) => set((state) => ({ tasks: state.tasks.map((task) => 
+        (task === updatedTask.oldData ? updatedTask.name : task)) })),
+    deleteTask: (deleted) => set((state) => ({ tasks: state.tasks.filter((task) => task !== deleted.name) })),
+}))
+
+export const useRoleStore = create((set) => ({
+    roles: [],
+    setRoles: (newRoles) => set({ roles: [...newRoles] }),
+}))

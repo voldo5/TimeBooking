@@ -2,11 +2,15 @@ import Calendar from "react-calendar";
 import DayStats from "@components/DayStats/DayStats";
 import { getLocalDate } from "@utils/generateDate.js";
 import RecordForm from "@components/RecordForm/RecordForm";
-import { recordFormConfig } from "@config/formConfigs";
-// import { roles } from "@config/roles";
+import { getRecordFormConfig } from "@config/formConfigs";
 import { useMemo, useState } from "react";
 import RecordService from "@services/recordService";
-import { useUserStore, useRecordStore } from "@store/store";
+import {
+  useUserStore,
+  useRecordStore,
+  useProjectStore,
+  useTaskStore,
+} from "@store/store";
 import "./DatePage.css";
 
 function DatePage() {
@@ -14,10 +18,17 @@ function DatePage() {
   const [selectedDate, setSelectedDate] = useState(null);
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
-  const [config, setConfig] = useState(recordFormConfig);
 
   const authUser = useUserStore((state) => state.authUser);
   const data = useRecordStore((state) => state.records);
+
+  const projects = useProjectStore((state) => state.projects);
+  const tasks = useTaskStore((state) => state.tasks);
+
+  const config = useMemo(
+    () => getRecordFormConfig(projects, tasks, selectedDate),
+    [projects, tasks, selectedDate]
+  );
 
   const records = useMemo(() => {
     if (authUser.role === "User") {
@@ -74,15 +85,6 @@ function DatePage() {
 
   function openDayStats(date) {
     const dateKey = getLocalDate(date);
-
-    setConfig((prevConfig) => ({
-      ...prevConfig,
-      fields: prevConfig.fields.map((field) => {
-        return field.name === "date"
-          ? { ...field, defaultValue: dateKey }
-          : field;
-      }),
-    }));
 
     setSelectedDate(dateKey);
     setIsOpen(true);

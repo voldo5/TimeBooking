@@ -1,49 +1,54 @@
 import RecordForm from "@components/RecordForm/RecordForm";
 import Table from "@/components/Table/Table";
-// import FilterPanel from "@components/FilterPanel/FilterPanel";
-import { userFormConfig } from "@config/formConfigs";
-import { useState } from "react";
+import CreateRecordButton from "@components/CreateRecordButton/CreateRecordButton";
+import { getUserFormConfig } from "@config/formConfigs";
+import { useMemo, useState } from "react";
 import UserService from "@services/userService";
-import { useUserStore } from "@store/store";
+import { useUserStore, useRoleStore } from "@store/store";
 import "./UsersPage.css";
 
 function UsersPage() {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const users = useUserStore((state) => state.users);
+  const roles = useRoleStore((state) => state.roles);
   const authUser = useUserStore((state) => state.authUser);
-  // const [filters, setFilters] = useState({});
 
-  const columns = [
-    {
-      accessorKey: "username",
-      header: "Username",
-    },
-    {
-      accessorKey: "role",
-      header: "Role",
-    },
-    {
-      id: "command",
-      header: "Command",
-      cell: ({ row }) => (
-        <div className="comButtons">
-          <button
-            className="editButton"
-            onClick={() => openEditorWithRecord(row.original)}
-          >
-            Edit
-          </button>
-          <button
-            className="deleteButton"
-            onClick={() => deleteRecord(row.original)}
-          >
-            Delete
-          </button>
-        </div>
-      ),
-    },
-  ];
+  const userFormConfig = useMemo(() => getUserFormConfig(roles), [roles]);
+
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: "username",
+        header: "Username",
+      },
+      {
+        accessorKey: "role",
+        header: "Role",
+      },
+      {
+        id: "command",
+        header: "Command",
+        cell: ({ row }) => (
+          <div className="comButtons">
+            <button
+              className="editButton"
+              onClick={() => openEditorWithRecord(row.original)}
+            >
+              Edit
+            </button>
+            <button
+              className="deleteButton"
+              onClick={() => deleteRecord(row.original)}
+            >
+              Delete
+            </button>
+          </div>
+        ),
+      },
+    ],
+    []
+  );
 
   function openCreator() {
     setEditingRecord(null);
@@ -75,11 +80,10 @@ function UsersPage() {
   return (
     <div className="userContainer">
       <h1> Users Page</h1>
-      {/* <FilterPanel filters={filters} setFilters={setFilters} user={user} /> */}
       <Table data={users} columns={columns} />
-      <button onClick={openCreator} className="recordFormButton">
-        +
-      </button>
+
+      <CreateRecordButton openCreator={openCreator} />
+
       {creatorOpen && (
         <RecordForm
           user={authUser}

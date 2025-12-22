@@ -1,5 +1,7 @@
 import CloseButton from "@components/CloseButton/CloseButton";
 import Table from "@/components/Table/Table";
+import CreateRecordButton from "@components/CreateRecordButton/CreateRecordButton";
+import { useMemo } from "react";
 
 import "./DayStats.css";
 
@@ -11,60 +13,61 @@ function DayStats({
   deleteRecord,
   openCreator,
 }) {
-  const columns = [
-    {
-      accessorKey: "createdBy",
-      header: "CreatedBy",
-      size: 100,
-    },
-    {
-      accessorKey: "effort",
-      header: "Effort",
-      size: 20,
-    },
-    {
-      accessorKey: "project",
-      header: "Project",
-    },
-    {
-      accessorKey: "task",
-      header: "Task",
-    },
-    {
-      accessorKey: "comment",
-      header: "Comment",
-      size: 300,
-    },
-    {
-      id: "command",
-      header: "Command",
-      cell: ({ row }) => (
-        <div className="comButtons">
-          <button
-            className="editButton"
-            onClick={() => openEditorWithRecord(row.original)}
-          >
-            Edit
-          </button>
-          <button
-            className="deleteButton"
-            onClick={() => deleteRecord(row.original)}
-          >
-            Delete
-          </button>
-        </div>
-      ),
-    },
-  ];
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: "createdBy",
+        header: "CreatedBy",
+        size: 100,
+      },
+      {
+        accessorKey: "effort",
+        header: "Effort",
+        size: 20,
+      },
+      {
+        accessorKey: "project",
+        header: "Project",
+      },
+      {
+        accessorKey: "task",
+        header: "Task",
+      },
+      {
+        accessorKey: "comment",
+        header: "Comment",
+        size: 300,
+      },
+      {
+        id: "command",
+        header: "Command",
+        cell: ({ row }) => (
+          <div className="comButtons">
+            <button
+              className="editButton"
+              onClick={() => openEditorWithRecord(row.original)}
+            >
+              Edit
+            </button>
+            <button
+              className="deleteButton"
+              onClick={() => deleteRecord(row.original)}
+            >
+              Delete
+            </button>
+          </div>
+        ),
+      },
+    ],
+    [deleteRecord, openEditorWithRecord]
+  );
 
   return (
     <div className="dayStatsPage">
       <div className="dayStatsContainer">
         <div className="dayStatsHeader">
           <h2>{selectedDate}</h2>
-          <button onClick={openCreator} className="recordFormButton">
-            +
-          </button>
+          <CreateRecordButton openCreator={openCreator} />
         </div>
         <Table data={daysRecords} columns={columns} />
 

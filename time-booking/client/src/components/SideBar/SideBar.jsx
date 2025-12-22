@@ -1,6 +1,5 @@
 import { NavLink } from "react-router-dom";
 import ExitIcon from "@assets/ExitIcon";
-// import { roles } from "@config/roles";
 import pages from "@config/pages";
 import AuthService from "@services/authService";
 import { useUserStore } from "@store/store";
