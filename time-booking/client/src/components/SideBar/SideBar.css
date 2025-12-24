@@ -1,7 +1,5 @@
 .sideBarConatiner {
-  position: fixed;
-  top: 0;
-  left: 0;
+  position: relative;
   padding: 20px;
   background-color: #f6f6f6;
   display: flex;
@@ -10,9 +8,8 @@
   width: 15%;
   max-width: 250px;
   min-width: 180px;
-  height: 100vh;
+
   box-shadow: 3px 0px 10px #0000005b;
-  z-index: 5;
 }
 
 .sideBarConatiner h2 {

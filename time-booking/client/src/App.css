@@ -1,1 +1,10 @@
+.appLayout {
+  display: flex;
+  height: 100vh;
+}
 
+.appLayout main {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}

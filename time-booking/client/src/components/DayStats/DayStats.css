@@ -36,19 +36,8 @@
 }
 
 .dayStatsHeader .recordFormButton {
-  padding: 5px 10px;
-  border-radius: 5px;
   font-size: 20px;
-  font-weight: 600;
-  color: white;
-  background-color: #1e9222;
-  border: none;
-  border-radius: 20%;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.dayStatsHeader .recordFormButton:hover {
-  background-color: #19a220;
+  width: 33px;
+  height: 33px;
   border-radius: 50%;
 }

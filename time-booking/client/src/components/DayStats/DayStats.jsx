@@ -67,7 +67,7 @@ function DayStats({
       <div className="dayStatsContainer">
         <div className="dayStatsHeader">
           <h2>{selectedDate}</h2>
-          <CreateRecordButton openCreator={openCreator} />
+          <CreateRecordButton openCreator={openCreator} position={"static"} />
         </div>
         <Table data={daysRecords} columns={columns} />
 

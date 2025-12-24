@@ -58,33 +58,37 @@ function App() {
 
   return (
     <Router>
-      {isLogged && <SideBar isLogged={isLogged} setIsLogged={setIsLogged} />}
-      <main
-        style={{
-          marginLeft: isLogged ? "290px" : "0px",
-          padding: isLogged ? "20px" : "0px",
-        }}
-      >
-        <Routes>
-          {pages.map((Page) => {
-            return (
-              <Route
-                key={Page.path}
-                path={Page.path}
-                element={
-                  <PrivateRoute isLogged={isLogged}>
-                    <Page.content isLoading={isLoading} />
-                  </PrivateRoute>
-                }
-              />
-            );
-          })}
-          <Route
-            path="/auth"
-            element={<AuthPage isLogged={isLogged} setIsLogged={setIsLogged} />}
-          />
-        </Routes>
-      </main>
+      <div className="appLayout">
+        {isLogged && <SideBar isLogged={isLogged} setIsLogged={setIsLogged} />}
+        <main
+          style={{
+            padding: isLogged ? "20px" : "0px",
+            flex: 1,
+          }}
+        >
+          <Routes>
+            {pages.map((Page) => {
+              return (
+                <Route
+                  key={Page.path}
+                  path={Page.path}
+                  element={
+                    <PrivateRoute isLogged={isLogged}>
+                      <Page.content isLoading={isLoading} />
+                    </PrivateRoute>
+                  }
+                />
+              );
+            })}
+            <Route
+              path="/auth"
+              element={
+                <AuthPage isLogged={isLogged} setIsLogged={setIsLogged} />
+              }
+            />
+          </Routes>
+        </main>
+      </div>
     </Router>
   );
 }

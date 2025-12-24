@@ -135,7 +135,7 @@ function ProjectsTasks() {
         </div>
       </div>
 
-      <CreateRecordButton openCreator={openCreator} />
+      <CreateRecordButton openCreator={openCreator} position={"absolute"} />
 
       {creatorOpen && (
         <RecordForm

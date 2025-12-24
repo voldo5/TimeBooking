@@ -6,9 +6,9 @@ function CloseButton({ setIsOpen }) {
   }
 
   return (
-    <span onClick={toggleFunc} className="closeIcon">
+    <button onClick={toggleFunc} className="closeIcon">
       X
-    </span>
+    </button>
   );
 }
 

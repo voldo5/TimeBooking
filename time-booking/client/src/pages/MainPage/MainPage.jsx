@@ -130,7 +130,7 @@ function MainPage({ isLoading }) {
       ) : (
         <Table data={records} columns={columns} filters={filters} />
       )}
-      <CreateRecordButton openCreator={openCreator} />
+      <CreateRecordButton openCreator={openCreator} position={"absolute"} />
 
       {creatorOpen && (
         <RecordForm
