@@ -24,7 +24,6 @@ function SideBar({ isLogged, setIsLogged }) {
       <span onClick={logOut}>
         <ExitIcon className={"exitIcon"} size={25} />
       </span>
-
       <ul>
         {pages.map((page, index) => {
           if (page.permission === "Admin" && authUser.role !== "Admin") {

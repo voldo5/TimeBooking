@@ -5,6 +5,7 @@
 
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  scrollbar-color: #1c63a2 transparent;
 }
 
 ul {

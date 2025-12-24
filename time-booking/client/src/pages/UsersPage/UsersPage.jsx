@@ -82,7 +82,7 @@ function UsersPage() {
       <h1> Users Page</h1>
       <Table data={users} columns={columns} />
 
-      <CreateRecordButton openCreator={openCreator} position={"absolute"} />
+      <CreateRecordButton func={openCreator} position={"absolute"} />
 
       {creatorOpen && (
         <RecordForm

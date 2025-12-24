@@ -1,9 +1,9 @@
 import "./CreateRecordButton.css";
 
-function CreateRecordButton({ openCreator, position }) {
+function CreateRecordButton({ func, position }) {
   return (
     <button
-      onClick={openCreator}
+      onClick={func}
       className="recordFormButton"
       style={{ position: `${position}` }}
     >

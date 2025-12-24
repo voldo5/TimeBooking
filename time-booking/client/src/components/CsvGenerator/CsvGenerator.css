@@ -1,0 +1,24 @@
+.csvGeneratorButton {
+  right: 50px;
+  top: 20px;
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  background-color: #1c63a2;
+  border: none;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+.csvGeneratorButton:hover {
+  background-color: #1d578b;
+  border-radius: 30%;
+}
+
+.csvIcon {
+  stroke: whitesmoke;
+  fill: transparent;
+}

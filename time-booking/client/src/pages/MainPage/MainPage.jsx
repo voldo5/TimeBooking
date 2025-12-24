@@ -1,7 +1,7 @@
 import RecordForm from "@components/RecordForm/RecordForm";
 import Loader from "@components/Loader/Loader";
 import Table from "@/components/Table/Table";
-import CreateRecordButton from "@components/CreateRecordButton/CreateRecordButton";
+import TopRightControls from "@components/TopRightControls/TopRightControls";
 import FilterPanel from "@components/FilterPanel/FilterPanel";
 import { getRecordFormConfig } from "@config/formConfigs";
 import { useMemo, useState } from "react";
@@ -130,7 +130,8 @@ function MainPage({ isLoading }) {
       ) : (
         <Table data={records} columns={columns} filters={filters} />
       )}
-      <CreateRecordButton openCreator={openCreator} position={"absolute"} />
+
+      <TopRightControls onCreate={openCreator} filters={filters} />
 
       {creatorOpen && (
         <RecordForm
