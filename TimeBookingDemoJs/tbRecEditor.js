@@ -16,6 +16,11 @@ class TBRecEditor {
     this.setTaskListGetter(settings.taskListGetter);
     const prj = this.getProjElm();
     prj.onchange = this.onProjChange;
+    const index = prj.selectedIndex;
+    if (index == 0) {
+      //  && prj.options[index].value == "AddNew"
+      prj.selectedIndex = -1;
+    }
 
     // add task select is clicked event to button
     const taskInp = this.getTaskElm();
