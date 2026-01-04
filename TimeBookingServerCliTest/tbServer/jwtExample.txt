@@ -1,3 +1,60 @@
+Основна ідея JWT (JSON Web Token)
+- Аутентифікація: підтвердження, що користувач дійсно той, за кого себе видає. Зазвичай після логіну сервер видає клієнту токен.
+- Авторизація: перевірка, чи має користувач право виконати певну дію (наприклад, доступ до адмін‑панелі).
+- JWT: це компактний токен у форматі header.payload.signature, який містить закодовану інформацію про користувача (наприклад, id, username, role) і підписаний секретом сервера.
+- Клієнт зберігає токен (наприклад, у localStorage чи cookie) і додає його до кожного запиту в Authorization заголовку:
+Authorization: Bearer <token>
+
+function authenticate(req, res, next) {
+  const auth = req.headers.authorization || "";
+  const [, token] = auth.split(" "); // "Bearer <token>"
+
+  if (!token) return res.status(401).json({ error: "No token provided" });
+
+  jwt.verify(token, JWT_SECRET, (err, decoded) => {
+    if (err) return res.status(401).json({ error: "Invalid or expired token" });
+    req.user = decoded; // { id, username, role, iat, exp }
+    next();
+  });
+}
+Кроки:
+- Отримання заголовка:
+req.headers.authorization — це місце, де клієнт передає токен. Якщо заголовка немає, ставимо пустий рядок.
+- Виділення токена:
+auth.split(" ") розділяє рядок "Bearer <token>" на дві частини:
+- "Bearer"
+- сам <token>
+Ми беремо другу частину.
+- Перевірка наявності токена:
+Якщо токена немає → повертаємо 401 Unauthorized.
+- Верифікація токена:
+jwt.verify(token, JWT_SECRET, callback) перевіряє:
+- чи токен підписаний правильним секретом (JWT_SECRET);
+- чи він не прострочений (exp).
+- Якщо щось не так → 401 Unauthorized.
+- Збереження даних користувача:
+Якщо токен валідний, у decoded буде payload (наприклад, { id, username, role, iat, exp }).
+Ми кладемо його в req.user, щоб інші middleware чи роутери могли знати, хто робить запит.
+- Виклик next():
+Це пропускає запит далі по ланцюгу middleware. Тепер у наступних функціях можна перевіряти req.user.role 
+чи інші дані для авторизації.
+приклад:
+app.get("/admin", authenticate, (req, res) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+  res.json({ message: "Welcome, admin!" });
+});
+- Спочатку викликається authenticate.
+- Якщо токен валідний → у req.user є дані.
+- Далі перевіряємо роль і вирішуємо, чи дозволити доступ.
+
+
+
+
+
+
+
 steps:
 1) initialize project:
 /my-app = ServerLoginExperiments
