@@ -1,9 +1,11 @@
 .tablesRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 20px;
 }
 
-.tableBlock {
-  flex: 1;
+@media (max-width: 1024px) {
+  .tablesRow {
+    grid-template-columns: 1fr;
+  }
 }
-

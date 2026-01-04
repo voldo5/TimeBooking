@@ -1,6 +1,6 @@
 import "./CreateRecordButton.css";
 
-function CreateRecordButton({ func, position }) {
+function CreateRecordButton({ func, position = "static" }) {
   return (
     <button
       onClick={func}

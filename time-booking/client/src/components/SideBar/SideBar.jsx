@@ -1,50 +1,58 @@
 import { NavLink } from "react-router-dom";
-import ExitIcon from "@assets/ExitIcon";
 import pages from "@config/pages";
-import AuthService from "@services/authService";
-import { useUserStore } from "@store/store";
+import { useUserStore, useUIStore } from "@store/store";
+import BurgerIcon from "@/assets/BurgerIcon";
+// import CloseButton from "@components/CloseButton/CloseButton";
 import "./SideBar.css";
 
-function SideBar({ isLogged, setIsLogged }) {
+function SideBar() {
   const authUser = useUserStore((state) => state.authUser);
-
-  async function logOut() {
-    const res = await AuthService.logOutUser();
-    console.log(res);
-
-    if (res) {
-      setIsLogged(!isLogged);
-    }
-  }
+  const sidebarOpen = useUIStore((state) => state.sidebarOpen);
+  const setSidebarStatus = useUIStore((state) => state.setSidebarStatus);
+  const toggleSidebarStatus = useUIStore((state)=>state.toggleSidebarStatus)
 
   return (
-    <nav className="sideBarConatiner">
-      <h2>Time Booking</h2>
-      <p>Welcome {authUser.username}</p>
-      <span onClick={logOut}>
-        <ExitIcon className={"exitIcon"} size={25} />
-      </span>
-      <ul>
-        {pages.map((page, index) => {
-          if (page.permission === "Admin" && authUser.role !== "Admin") {
-            return null;
-          }
+    <>
+      <div
+        className={`sidebarOverlay ${sidebarOpen ? "visible" : ""}`}
+        onClick={() => setSidebarStatus(false)}
+      />
 
-          return (
-            <li key={index}>
-              <NavLink
-                to={page.path}
-                className={({ isActive }) =>
-                  isActive ? "activeLink" : undefined
-                }
-              >
-                {page.title}
-              </NavLink>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+      <nav className={`sideBarConatiner ${sidebarOpen ? "open" : ""}`}>
+        <h2>Time Booking</h2>
+
+        <button
+          className="burgerButton"
+          onClick={() => {
+            toggleSidebarStatus();
+          }}
+        >
+          <BurgerIcon />
+        </button>
+
+        <p>Welcome {authUser.username}</p>
+        <ul>
+          {pages.map((page, index) => {
+            if (page.permission === "Admin" && authUser.role !== "Admin") {
+              return null;
+            }
+
+            return (
+              <li key={index}>
+                <NavLink
+                  to={page.path}
+                  className={({ isActive }) =>
+                    isActive ? "activeLink" : undefined
+                  }
+                >
+                  {page.title}
+                </NavLink>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
   );
 }
 

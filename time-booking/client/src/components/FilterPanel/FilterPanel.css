@@ -1,7 +1,7 @@
 .filterPanel {
   margin-top: 30px;
-  display: flex;
-  justify-content: first baseline;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr 0.1fr;
   align-items: center;
   gap: 10px;
 }
@@ -36,7 +36,7 @@
   cursor: pointer;
   color: #1c63a2;
   font-weight: 600;
-  width: 150px;
+  width: 50px;
   text-align: center;
   font-size: 20px;
   transition: 0.2s;
@@ -63,4 +63,15 @@
 
 .filterPanel select option {
   color: black;
+}
+
+@media (max-width: 1024px) {
+  .filterPanel {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filterPanel input,
+  .filterPanel select {
+    font-size: 12px;
+  }
 }

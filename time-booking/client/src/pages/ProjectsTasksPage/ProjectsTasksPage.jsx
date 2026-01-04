@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
 import Table from "@/components/Table/Table";
 import RecordForm from "@components/RecordForm/RecordForm";
-import CreateRecordButton from "@components/CreateRecordButton/CreateRecordButton";
 import { getProjectsTasksFormConfig } from "@config/formConfigs";
 import { useProjectStore, useTaskStore, useUserStore } from "@store/store";
 import ProjectService from "@services/projectService";
 import TaskService from "@services/taskService";
+import TopRightControls from "@components/TopRightControls/TopRightControls";
 
 import "./ProjectsTasksPage.css";
 
-function ProjectsTasks() {
+function ProjectsTasks({ logOut }) {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
 
@@ -135,7 +135,7 @@ function ProjectsTasks() {
         </div>
       </div>
 
-      <CreateRecordButton func={openCreator} position={"absolute"} />
+      <TopRightControls onCreate={openCreator} logOut={logOut} />
 
       {creatorOpen && (
         <RecordForm

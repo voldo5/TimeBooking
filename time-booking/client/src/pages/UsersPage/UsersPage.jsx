@@ -1,13 +1,13 @@
 import RecordForm from "@components/RecordForm/RecordForm";
 import Table from "@/components/Table/Table";
-import CreateRecordButton from "@components/CreateRecordButton/CreateRecordButton";
 import { getUserFormConfig } from "@config/formConfigs";
 import { useMemo, useState } from "react";
 import UserService from "@services/userService";
 import { useUserStore, useRoleStore } from "@store/store";
+import TopRightControls from "@components/TopRightControls/TopRightControls";
 import "./UsersPage.css";
 
-function UsersPage() {
+function UsersPage({ logOut }) {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const users = useUserStore((state) => state.users);
@@ -82,7 +82,7 @@ function UsersPage() {
       <h1> Users Page</h1>
       <Table data={users} columns={columns} />
 
-      <CreateRecordButton func={openCreator} position={"absolute"} />
+      <TopRightControls onCreate={openCreator} logOut={logOut} />
 
       {creatorOpen && (
         <RecordForm

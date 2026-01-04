@@ -11,9 +11,10 @@ import {
   useProjectStore,
   useTaskStore,
 } from "@store/store";
+import TopRightControls from "@components/TopRightControls/TopRightControls";
 import "./DatePage.css";
 
-function DatePage() {
+function DatePage({ logOut }) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
   const [creatorOpen, setCreatorOpen] = useState(false);
@@ -155,6 +156,8 @@ function DatePage() {
           config={config}
         />
       )}
+
+      <TopRightControls  logOut={logOut} />
     </div>
   );
 }

@@ -56,10 +56,19 @@ function App() {
     fetchData();
   }, [isLogged]);
 
+  async function logOut() {
+    const res = await AuthService.logOutUser();
+    console.log(res);
+
+    if (res) {
+      setIsLogged(!isLogged);
+    }
+  }
+
   return (
     <Router>
       <div className="appLayout">
-        {isLogged && <SideBar isLogged={isLogged} setIsLogged={setIsLogged} />}
+        {isLogged && <SideBar />}
         <main
           style={{
             padding: isLogged ? "20px" : "0px",
@@ -74,7 +83,7 @@ function App() {
                   path={Page.path}
                   element={
                     <PrivateRoute isLogged={isLogged}>
-                      <Page.content isLoading={isLoading} />
+                      <Page.content isLoading={isLoading} logOut={logOut} />
                     </PrivateRoute>
                   }
                 />

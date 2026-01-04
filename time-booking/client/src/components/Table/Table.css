@@ -85,3 +85,13 @@
 .sortIndicator {
   fill: rgb(28, 99, 162);
 }
+
+@media (max-width: 1024px) {
+  .comButtons button {
+    font-size: 13px;
+  }
+
+  .tableContainer {
+    font-size: 13px;
+  }
+}

@@ -14,7 +14,7 @@ import {
 } from "@store/store";
 import "./MainPage.css";
 
-function MainPage({ isLoading }) {
+function MainPage({ isLoading, logOut }) {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [filters, setFilters] = useState({});
@@ -131,7 +131,11 @@ function MainPage({ isLoading }) {
         <Table data={records} columns={columns} filters={filters} />
       )}
 
-      <TopRightControls onCreate={openCreator} filters={filters} />
+      <TopRightControls
+        onCreate={openCreator}
+        filters={filters}
+        logOut={logOut}
+      />
 
       {creatorOpen && (
         <RecordForm

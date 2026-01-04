@@ -10,7 +10,6 @@
   font-weight: 700;
 }
 
-/* Календарь */
 .calendarContainer {
   display: flex;
   flex-direction: column;
@@ -19,7 +18,6 @@
   gap: 20px;
 }
 
-/* Див навигации */
 .react-calendar__navigation {
   display: flex;
   justify-content: start;
@@ -62,7 +60,6 @@
   display: none;
 }
 
-/* Лейбл навигации */
 .react-calendar__navigation__label {
   background-color: transparent;
   border: none;
@@ -78,7 +75,6 @@
   background-color: #e6e6e6;
 }
 
-/* Клетки календаря */
 .calendarCell {
   background-color: white;
   border: none;
@@ -124,7 +120,6 @@
   background: #1087ff;
 }
 
-/* День недели*/
 .react-calendar__month-view__weekdays__weekday {
   color: #1c63a2;
   font-weight: 700;
@@ -135,21 +130,14 @@
   text-decoration: none;
 }
 
-/*Див дней недели*/
 .react-calendar__month-view__weekdays {
   text-align: center;
   margin-bottom: 5px;
   box-shadow: 0px 5px 5px -3px #1c63a2;
 }
 
-/* 
-Див для всех клеток */
-.react-calendar__month-view__days {
+@media (max-width: 768px) {
+  .day-info span {
+    display: none;
+  }
 }
-
-/* 
-react-calendar__year-view */
-/* 
-react-calendar__year-view__months */
-/* 
-react-calendar__month-view */

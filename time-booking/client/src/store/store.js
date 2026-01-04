@@ -38,8 +38,10 @@ export const useTaskStore = create((set) => ({
     tasks: [],
     setTasks: (newTasks) => set({ tasks: [...newTasks] }),
     addTask: (newTask) => set((state) => ({ tasks: [...state.tasks, newTask] })),
-    updateTask: (updatedTask) => set((state) => ({ tasks: state.tasks.map((task) => 
-        (task === updatedTask.oldData ? updatedTask.name : task)) })),
+    updateTask: (updatedTask) => set((state) => ({
+        tasks: state.tasks.map((task) =>
+            (task === updatedTask.oldData ? updatedTask.name : task))
+    })),
     deleteTask: (deleted) => set((state) => ({ tasks: state.tasks.filter((task) => task !== deleted.name) })),
 }))
 
@@ -47,3 +49,9 @@ export const useRoleStore = create((set) => ({
     roles: [],
     setRoles: (newRoles) => set({ roles: [...newRoles] }),
 }))
+
+export const useUIStore = create((set) => ({
+    sidebarOpen: false,
+    setSidebarStatus: (value) => set({ sidebarOpen: value }),
+    toggleSidebarStatus: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+}));
