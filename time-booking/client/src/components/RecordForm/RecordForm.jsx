@@ -20,6 +20,16 @@ function RecordForm({
     return initial;
   });
   const [error, setError] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState({});
+
+  function toggleDropdown(name) {
+    setDropdownOpen((prev) => ({ ...prev, [name]: !prev[name] }));
+  }
+
+  function selectOption(fieldName, value) {
+    handleChange(fieldName, value);
+    setDropdownOpen((prev) => ({ ...prev, [fieldName]: false }));
+  }
 
   function handleChange(fieldName, value) {
     setFromValues((prev) => ({
@@ -41,24 +51,44 @@ function RecordForm({
           onChange={(e) => handleChange(field.name, e.target.value)}
         />
       );
-    } else if (field.type === "select") {
-      const disableSelectOnEdit =
-        initialData &&
+    } else if (field.type === "select") {     
+      const disableInputForPage =
+        config?.page === "Users" || config?.page === "Projects/Tasks";
+
+      const disableButton =   initialData &&
         config?.page === "Projects/Tasks" &&
-        field.name === "type";
+        field.name === "type";;
 
       return (
-        <select
-          value={formValues[field.name]}
-          onChange={(e) => handleChange(field.name, e.target.value)}
-          disabled={disableSelectOnEdit}
-        >
-          {field.options.map((option, index) => (
-            <option value={option} key={index}>
-              {option}
-            </option>
-          ))}
-        </select>
+        <div className="selectInputContainer">
+          <input
+            type="text"
+            value={formValues[field.name]}
+            onChange={(e) => handleChange(field.name, e.target.value)}
+            disabled={disableInputForPage}
+          />
+          <button
+            type="button"
+            className="selectToggleButton"
+            onClick={() => toggleDropdown(field.name)}
+            disabled={disableButton}
+          >
+            ▾
+          </button>
+
+          {dropdownOpen[field.name] && (
+            <ul className="selectDropdown">
+              {field.options.map((option, index) => (
+                <li
+                  key={index}
+                  onClick={() => selectOption(field.name, option)}
+                >
+                  {option}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       );
     } else if (field.type === "textarea") {
       return (

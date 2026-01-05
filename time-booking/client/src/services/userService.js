@@ -1,6 +1,7 @@
 import api from "./api"
 
 import { useUserStore } from "@store/store"
+import { useAlertStore } from "@/store/modalWindowStore";
 
 class UserService {
     async getUsers() {
@@ -11,9 +12,9 @@ class UserService {
                 return
             }
             useUserStore.getState().setUsers(response.data)
-            console.log(`Set users. Count: ${response.data.length}`)
+            useAlertStore.getState().addAlert(`Get users`, `Count: ${response.data.length}`, "success")
         } catch (e) {
-            console.log({ message: e.message });
+            useAlertStore.getState().addAlert("Users not received", e.message, "error")
         }
 
     }
@@ -26,10 +27,10 @@ class UserService {
                 return
             }
             useUserStore.getState().addUser(response.data);
-            console.log(`User added. Username: ${response.data.username}`)
+            useAlertStore.getState().addAlert(`User added`, `Username: ${response.data.username}`, "success")
         } catch (e) {
             setError("User not added")
-            console.log({ message: "User not added", error: e.message });
+            useAlertStore.getState().addAlert("User not added", e.message, "error")
         }
     }
 
@@ -41,10 +42,10 @@ class UserService {
                 return
             }
             useUserStore.getState().updateUser(response.data)
-            console.log(`User updated. Username: ${response.data.username}`)
+            useAlertStore.getState().addAlert(`User updated`, `Username: ${response.data.username}`, "success")
         } catch (e) {
             setError("User not updated");
-            console.log({ message: "User not updated", error: e.message });
+            useAlertStore.getState().addAlert("User not updated", e.message, "error")
         }
     }
 
@@ -57,9 +58,9 @@ class UserService {
                 return
             }
             useUserStore.getState().deleteUser(response.data)
-            console.log(`User deleted. Username: ${response.data.username}`)
+            useAlertStore.getState().addAlert(`User deleted`, `Username: ${response.data.username}`, "success")
         } catch (e) {
-            console.log({ message: "User not deleted", error: e.message });
+            useAlertStore.getState().addAlert("User not deleted", e.message, "error")
         }
     }
 }

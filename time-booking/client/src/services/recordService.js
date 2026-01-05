@@ -1,7 +1,7 @@
 import api from "./api"
 
 import { useRecordStore, useLoadStore } from "@store/store";
-
+import { useAlertStore } from "@/store/modalWindowStore";
 
 class RecordService {
     async getRecords() {
@@ -13,10 +13,10 @@ class RecordService {
                 return
             }
             useRecordStore.getState().setRecords(response.data)
-            console.log(`Set records. Count: ${response.data.length}`)
+            useAlertStore.getState().addAlert(`Get records`, `Count: ${response.data.length}`, "success")
             useLoadStore.getState().setLoading(false)
         } catch (e) {
-            console.log({ message: e.message });
+            useAlertStore.getState().addAlert("Records not received", e.message, "error")
         }
 
     }
@@ -29,10 +29,10 @@ class RecordService {
                 return
             }
             useRecordStore.getState().addRecord(response.data)
-            console.log(`Record added. CreatedBy: ${response.data.createdBy};\nComment: ${response.data.comment}`)
+            useAlertStore.getState().addAlert(`Record added`, `CreatedBy: ${response.data.createdBy}; Comment: ${response.data.comment}`, "success")
         } catch (e) {
+            useAlertStore.getState().addAlert("Record not added", e.message, "error")
             setError("Record not added");
-            console.log({ message: "Record not added", error: e.message });
         }
     }
 
@@ -44,10 +44,10 @@ class RecordService {
                 return
             }
             useRecordStore.getState().updateRecord(response.data)
-            console.log(`Record updated. CreatedBy: ${response.data.createdBy};\nComment: ${response.data.comment}`)
+            useAlertStore.getState().addAlert(`Record updated`, `CreatedBy: ${response.data.createdBy}; Comment: ${response.data.comment}`, "success")
         } catch (e) {
+            useAlertStore.getState().addAlert("Record not updated", e.message, "error")
             setError("Record not updated");
-            console.log({ message: "Record not updated", error: e.message });
         }
     }
 
@@ -60,9 +60,9 @@ class RecordService {
                 return
             }
             useRecordStore.getState().deleteRecord(response.data)
-            console.log(`Record deleted. CreatedBy: ${response.data.createdBy};\nComment: ${response.data.comment}`)
+            useAlertStore.getState().addAlert(`Record deleted`, `CreatedBy: ${response.data.createdBy}; Comment: ${response.data.comment}`, "success")
         } catch (e) {
-            console.log({ message: "Record not deleted", error: e.message });
+            useAlertStore.getState().addAlert("Record not deleted", e.message, "error")
         }
     }
 

@@ -1,5 +1,6 @@
 import api from './api'
 import { useProjectStore } from '@store/store'
+import { useAlertStore } from "@/store/modalWindowStore";
 
 class ProjectService {
     async getProjects() {
@@ -10,9 +11,9 @@ class ProjectService {
                 return
             }
             useProjectStore.getState().setProjects(response.data)
-            console.log(`Set projects. Count: ${response.data.length}`)
+            useAlertStore.getState().addAlert(`Get projects`, `Count: ${response.data.length}`, "success")
         } catch (e) {
-            console.log({ message: e.message })
+            useAlertStore.getState().addAlert("Projects not received", e.message, "error")
         }
     }
 
@@ -24,10 +25,10 @@ class ProjectService {
                 return
             }
             useProjectStore.getState().addProject(response.data.name)
-            console.log(`Project added. Name: ${response.data.name}`)
+            useAlertStore.getState().addAlert(`Project added`, `Count: ${response.data.name}`, "success")
         } catch (e) {
             setError?.('Project not added')
-            console.log({ message: 'Project not added', error: e.message })
+            useAlertStore.getState().addAlert("Project not added", e.message, "error")
         }
     }
 
@@ -39,10 +40,10 @@ class ProjectService {
                 return
             }
             useProjectStore.getState().updateProject(response.data)
-            console.log(`Project updated. Name: ${response.data.name}`)
+            useAlertStore.getState().addAlert(`Project updated`, `Count: ${response.data.name}`, "success")
         } catch (e) {
             setError?.('Project not updated')
-            console.log({ message: 'Project not updated', error: e.message })
+            useAlertStore.getState().addAlert("Project not updated", e.message, "error")
         }
     }
 
@@ -54,9 +55,9 @@ class ProjectService {
                 return
             }
             useProjectStore.getState().deleteProject(response.data)
-            console.log(`Project deleted. Name: ${response.data.name}`)
+            useAlertStore.getState().addAlert(`Project deleted`, `Count: ${response.data.name}`, "success")
         } catch (e) {
-            console.log({ message: 'Project not deleted', error: e.message })
+            useAlertStore.getState().addAlert("Project not deleted", e.message, "error")
         }
     }
 }

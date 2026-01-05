@@ -6,7 +6,7 @@
   font-size: 30px;
   font-weight: 600;
   color: white;
-  background-color: #1e9222;
+  background-color: #19a220;
   border: none;
   border-radius: 50%;
   cursor: pointer;
@@ -14,6 +14,6 @@
 }
 
 .recordFormButton:hover {
-  background-color: #19a220;
+  background-color: #1e9222;
   border-radius: 30%;
 }

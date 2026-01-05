@@ -7,6 +7,8 @@ import {
 } from "react-router-dom";
 import AuthPage from "@/pages/AuthPage/AuthPage";
 import SideBar from "@/components/SideBar/SideBar";
+import AlertModal from "@/components/AlertModal/AlertModal";
+
 import pages from "@/config/pages";
 import { useState, useEffect } from "react";
 
@@ -96,6 +98,7 @@ function App() {
               }
             />
           </Routes>
+          <AlertModal />
         </main>
       </div>
     </Router>

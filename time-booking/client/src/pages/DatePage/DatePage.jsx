@@ -5,6 +5,8 @@ import RecordForm from "@components/RecordForm/RecordForm";
 import { getRecordFormConfig } from "@config/formConfigs";
 import { useMemo, useState } from "react";
 import RecordService from "@services/recordService";
+import ProjectService from "@services/projectService";
+import TaskService from "@services/taskService";
 import {
   useUserStore,
   useRecordStore,
@@ -112,10 +114,27 @@ function DatePage({ logOut }) {
   }
 
   async function addRecord(newRecord, setError) {
+    if (newRecord.project && !projects.includes(newRecord.project)) {
+      await ProjectService.createProject({ name: newRecord.project }, setError);
+    }
+    if (newRecord.task && !tasks.includes(newRecord.task)) {
+      await TaskService.createTask({ name: newRecord.task }, setError);
+    }
+
     await RecordService.createNewRecord(newRecord, setError);
   }
 
   async function updateRecord(updatedRecord, setError) {
+    if (updatedRecord.project && !projects.includes(updatedRecord.project)) {
+      await ProjectService.createProject(
+        { name: updatedRecord.project },
+        setError
+      );
+    }
+    if (updatedRecord.task && !tasks.includes(updatedRecord.task)) {
+      await TaskService.createTask({ name: updatedRecord.task }, setError);
+    }
+
     await RecordService.editRecord(updatedRecord, setError);
   }
 
@@ -157,7 +176,7 @@ function DatePage({ logOut }) {
         />
       )}
 
-      <TopRightControls  logOut={logOut} />
+      <TopRightControls logOut={logOut} />
     </div>
   );
 }
