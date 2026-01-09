@@ -140,8 +140,6 @@ function MainPage({ isLoading, logOut }) {
     await RecordService.deleteExistingRecord(deletedRecord);
   }
 
-
-
   return (
     <div className="mainContainer">
       <h1>Main Page</h1>

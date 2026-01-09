@@ -8,12 +8,15 @@ class ProjectService {
             const response = await api.get('/projects')
             if (!response.data) {
                 console.log({ message: 'Error in route get/projects' })
-                return
+                return false
             }
             useProjectStore.getState().setProjects(response.data)
-            useAlertStore.getState().addAlert(`Get projects`, `Count: ${response.data.length}`, "success")
+            // useAlertStore.getState().addAlert(`Get projects`, `Count: ${response.data.length}`, "success")
+            return true
         } catch (e) {
-            useAlertStore.getState().addAlert("Projects not received", e.message, "error")
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Projects not received", errorMessage, "error")
+            return false
         }
     }
 
@@ -22,13 +25,16 @@ class ProjectService {
             const response = await api.post('/project', newProject)
             if (!response.data) {
                 console.log({ message: 'Error in route post/project' })
-                return
+                return false
             }
             useProjectStore.getState().addProject(response.data.name)
             useAlertStore.getState().addAlert(`Project added`, `Count: ${response.data.name}`, "success")
+            return true
         } catch (e) {
             setError?.('Project not added')
-            useAlertStore.getState().addAlert("Project not added", e.message, "error")
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Project not added", errorMessage, "error")
+            return false
         }
     }
 
@@ -37,13 +43,16 @@ class ProjectService {
             const response = await api.put(`/project/${updatedProject.oldData}`, updatedProject)
             if (!response.data) {
                 console.log({ message: 'Error in route put/project' })
-                return
+                return false
             }
             useProjectStore.getState().updateProject(response.data)
             useAlertStore.getState().addAlert(`Project updated`, `Count: ${response.data.name}`, "success")
+            return true
         } catch (e) {
             setError?.('Project not updated')
-            useAlertStore.getState().addAlert("Project not updated", e.message, "error")
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Project not updated", errorMessage, "error")
+            return false
         }
     }
 
@@ -52,12 +61,15 @@ class ProjectService {
             const response = await api.delete(`/project/${deletedProject.name}`)
             if (!response.data) {
                 console.log({ message: 'Error in route delete/project' })
-                return
+                return false
             }
             useProjectStore.getState().deleteProject(response.data)
             useAlertStore.getState().addAlert(`Project deleted`, `Count: ${response.data.name}`, "success")
+            return true
         } catch (e) {
-            useAlertStore.getState().addAlert("Project not deleted", e.message, "error")
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Project not deleted", errorMessage, "error")
+            return false
         }
     }
 }

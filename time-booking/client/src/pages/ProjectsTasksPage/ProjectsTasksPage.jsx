@@ -2,9 +2,16 @@ import { useMemo, useState } from "react";
 import Table from "@/components/Table/Table";
 import RecordForm from "@components/RecordForm/RecordForm";
 import { getProjectsTasksFormConfig } from "@config/formConfigs";
-import { useProjectStore, useTaskStore, useUserStore } from "@store/store";
+import {
+  useProjectStore,
+  useTaskStore,
+  useUserStore,
+  useRecordStore,
+} from "@store/store";
+import { useConfirmStore } from "@/store/modalWindowStore";
 import ProjectService from "@services/projectService";
 import TaskService from "@services/taskService";
+import RecordService from "@/services/recordService";
 import TopRightControls from "@components/TopRightControls/TopRightControls";
 
 import "./ProjectsTasksPage.css";
@@ -13,6 +20,9 @@ function ProjectsTasks({ logOut }) {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
 
+  const openConfirm = useConfirmStore((state) => state.open);
+
+  const data = useRecordStore((state) => state.records);
   const projects = useProjectStore((state) => state.projects);
   const tasks = useTaskStore((state) => state.tasks);
   const authUser = useUserStore((state) => state.authUser);
@@ -115,7 +125,25 @@ function ProjectsTasks({ logOut }) {
 
   async function deleteRecord(deletedRecord) {
     if (deletedRecord.type === "Project") {
-      await ProjectService.deleteProject(deletedRecord);
+      const deletedRecords = data.filter(
+        (record) => record.project == deletedRecord.name
+      );
+      if (deletedRecords.length >= 1) {
+        openConfirm(
+          `Project delete warning`,
+          `You can't delete "${deletedRecord.name}" project while there are records associated with it. Do you want to delete all ${deletedRecords.length} records that include "${deletedRecord.name}" project?`,
+          async () => {
+            const success = await RecordService.deleteExistingRecords(
+              deletedRecord.name
+            );
+            if (success) {
+              await ProjectService.deleteProject(deletedRecord);
+            }
+          }
+        );
+      } else {
+        await ProjectService.deleteProject(deletedRecord);
+      }
     } else {
       await TaskService.deleteTask(deletedRecord);
     }

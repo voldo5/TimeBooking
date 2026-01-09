@@ -51,13 +51,18 @@ function RecordForm({
           onChange={(e) => handleChange(field.name, e.target.value)}
         />
       );
-    } else if (field.type === "select") {     
+    } else if (field.type === "select") {
       const disableInputForPage =
-        config?.page === "Users" || config?.page === "Projects/Tasks";
+        config?.page === "Users" ||
+        config?.page === "Projects/Tasks" ||
+        (user.role === "User" &&
+          config?.page === "Main" &&
+          field?.name === "project");
 
-      const disableButton =   initialData &&
+      const disableButton =
+        initialData &&
         config?.page === "Projects/Tasks" &&
-        field.name === "type";;
+        field.name === "type";
 
       return (
         <div className="selectInputContainer">
@@ -130,7 +135,7 @@ function RecordForm({
     if (config.page === "Main") {
       record = {
         id: initialData?.id || "",
-        createdBy: user.username || "",
+        createdBy: initialData?.createdBy || user.username,
         ...formValues,
       };
     } else if (config.page === "Users") {

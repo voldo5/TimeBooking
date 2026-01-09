@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 export const useAlertStore = create((set) => ({
     alerts: [],
-//  type: 'success'||'error'
+    //  type: 'success'||'error'
     addAlert: (title, message, type = 'success') => {
         const id = Date.now();
         set((state) => ({
@@ -33,3 +33,32 @@ export const useAlertStore = create((set) => ({
         }));
     }
 }));
+
+export const useConfirmStore = create((set, get) => ({
+    isOpen: false,
+    title: "",
+    message: "",
+    onConfirm: null,
+    onCancel: null,
+
+    open: (title, message, onConfirm, onCancel) => {
+        set({
+            isOpen: true,
+            title,
+            message,
+            onConfirm,
+            onCancel,
+        })
+    },
+    
+    confirm: () => {
+        get().onConfirm?.();
+        set({ isOpen: false, onConfirm: null, onCancel: null });
+    },
+
+    cancel: () => {
+        get().onCancel?.();
+        set({ isOpen: false, onConfirm: null, onCancel: null });
+    },
+}));
+

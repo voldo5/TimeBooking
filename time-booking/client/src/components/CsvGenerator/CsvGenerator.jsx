@@ -1,11 +1,34 @@
 import FileIcon from "@/assets/FileIcon";
 import { CSVLink } from "react-csv";
 import { useRecordStore } from "@store/store";
-import { useMemo } from "react";
+import { useConfirmStore, useAlertStore } from "@/store/modalWindowStore";
+import { useMemo, useRef } from "react";
 import "./CsvGenerator.css";
 
 function CsvGenerator({ size = 30, position = "static", filters }) {
   const data = useRecordStore((state) => state.records);
+  const openConfirm = useConfirmStore((state) => state.open);
+  const addAlert = useAlertStore((state) => state.addAlert);
+  const csvRef = useRef(null);
+
+  function handleClick(event) {
+    event.preventDefault();
+
+    openConfirm(
+      "Download CSV file?",
+      `Name of the file will look like "${fileName}"`,
+      () => {
+        try {
+          if (csvRef.current && csvRef.current.link) {
+            csvRef.current.link.click();
+            addAlert(`CSV file downloaded`, `${fileName}`, "success");
+          }
+        } catch (e) {
+          addAlert("Failed to download CSV file", e.message, "error");
+        }
+      }
+    );
+  }
 
   const filteredData = useMemo(() => {
     return data.filter((record) => {
@@ -41,24 +64,27 @@ function CsvGenerator({ size = 30, position = "static", filters }) {
   const hasData = filteredData.length > 0;
 
   return (
-    <CSVLink
-      data={filteredData}
-      filename={fileName}
-      target="_blank"
-      className={"csvGeneratorButton"}
-      style={{
-        position: `${position}`,
-        cursor: !hasData ? "not-allowed " : "pointer",
-      }}
-      onClick={(e) => {
-        if (!hasData) {
-          e.preventDefault();
-          alert("There are no records");
-        }
-      }}
-    >
-      <FileIcon className="csvIcon" size={size} />
-    </CSVLink>
+    <>
+      <CSVLink
+        data={filteredData}
+        filename={fileName}
+        ref={csvRef}
+        style={{ display: "none" }}
+      />
+
+      <button
+        onClick={handleClick}
+        className="csvGeneratorButton"
+        style={{
+          position: position,
+          cursor: !hasData ? "not-allowed " : "pointer",
+          opacity: !hasData ? 0.5 : 1,
+        }}
+        disabled={!hasData}
+      >
+        <FileIcon className="csvIcon" size={size} />
+      </button>
+    </>
   );
 }
 

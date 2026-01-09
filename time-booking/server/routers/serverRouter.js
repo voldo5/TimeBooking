@@ -24,6 +24,7 @@ serverRouter.get('/records', authMiddleware, recordController.getRecords)
 serverRouter.post('/record', authMiddleware, recordController.newRecord)
 serverRouter.put('/record/:id', authMiddleware, recordController.editRecord)
 serverRouter.delete('/record/:id', authMiddleware, recordController.deleteRecord)
+serverRouter.delete('/records', authMiddleware, recordController.deleteRecords)
 
 serverRouter.get('/projects', authMiddleware, projectController.getProjects)
 serverRouter.post('/project', authMiddleware, projectController.newProject)

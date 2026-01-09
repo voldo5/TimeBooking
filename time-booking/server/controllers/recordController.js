@@ -78,7 +78,29 @@ class recordController {
             res.status(400).json({ message: "Server error", error: e.message });
         }
     }
+
+
+    async deleteRecords(req, res) {
+        try {
+            const { project } = req.body
+
+            if (!project) {
+                return res.status(400).json({ message: `Project name is required` });
+            }
+
+            const deletedRecord = await Record.find({ project })
+            await Record.deleteMany({ project })
+
+            const newFormatedData = deletedRecord.map(formatRecord)
+
+            console.log(`Records have been deleted, count: ${newFormatedData.length}`)
+            res.status(200).json(newFormatedData);
+        } catch (e) {
+            console.log("Rote /server/records don't work")
+            res.status(400).json({ message: "Server error", error: e.message });
+        }
+    }
 }
 
 
-module.exports = new recordController()
+module.exports = new recordController()  

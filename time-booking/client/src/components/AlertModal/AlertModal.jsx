@@ -18,7 +18,7 @@ const AlertModal = () => {
         >
           <div className="alertContent">
             {alert.type === "success" ? (
-              <ConfirmIcon size={45} />
+              <ConfirmIcon size={20} />
             ) : (
               <CancelIcon size={20} />
             )}

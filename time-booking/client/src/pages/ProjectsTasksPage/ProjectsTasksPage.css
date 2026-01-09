@@ -4,6 +4,11 @@
   gap: 20px;
 }
 
+.tableBlock{
+  width: 100%;
+  overflow-x: auto;
+}
+
 @media (max-width: 1024px) {
   .tablesRow {
     grid-template-columns: 1fr;

@@ -8,12 +8,15 @@ class TaskService {
             const response = await api.get('/tasks')
             if (!response.data) {
                 console.log({ message: 'Error in route get/tasks' })
-                return
+                return false
             }
             useTaskStore.getState().setTasks(response.data)
-            useAlertStore.getState().addAlert(`Get tasks`, `Count: ${response.data.length}`, "success")
+            // useAlertStore.getState().addAlert(`Get tasks`, `Count: ${response.data.length}`, "success")
+            return true
         } catch (e) {
-            useAlertStore.getState().addAlert("Tasks not received", e.message, "error")
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Tasks not received", errorMessage, "error")
+            return false
         }
     }
 
@@ -22,13 +25,16 @@ class TaskService {
             const response = await api.post('/task', newTask)
             if (!response.data) {
                 console.log({ message: 'Error in route post/task' })
-                return
-            }
+                return false
+            } 
             useTaskStore.getState().addTask(response.data.name)
             useAlertStore.getState().addAlert(`Task added`, `Name: ${response.data.name}.`, "success")
+            return true
         } catch (e) {
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
             setError?.('Task not added')
-            useAlertStore.getState().addAlert("Task not added", e.message, "error")
+            useAlertStore.getState().addAlert("Task not added", errorMessage, "error")
+            return false
         }
     }
 
@@ -37,13 +43,16 @@ class TaskService {
             const response = await api.put(`/ task / ${updatedTask.oldData}`, updatedTask)
             if (!response.data) {
                 console.log({ message: 'Error in route put/task' })
-                return
+                return false
             }
             useTaskStore.getState().updateTask(response.data)
             useAlertStore.getState().addAlert(`Task updated`, `Name: ${response.data.name}.`, "success")
+            return true
         } catch (e) {
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
             setError?.('Task not updated')
-            useAlertStore.getState().addAlert("Task not updated", e.message, "error")
+            useAlertStore.getState().addAlert("Task not updated", errorMessage, "error")
+            return false
         }
     }
 
@@ -54,12 +63,15 @@ class TaskService {
             const response = await api.delete(`/ task / ${deletedTask.name}`)
             if (!response.data) {
                 console.log({ message: 'Error in route delete/task' })
-                return
+                return false
             }
             useTaskStore.getState().deleteTask(response.data)
             useAlertStore.getState().addAlert(`Task deleted`, ` Name: ${response.data.name}.`, "success")
+            return true
         } catch (e) {
-            useAlertStore.getState().addAlert("Task not deleted", e.message, "error")
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Task not deleted", errorMessage, "error")
+            return false
         }
     }
 }

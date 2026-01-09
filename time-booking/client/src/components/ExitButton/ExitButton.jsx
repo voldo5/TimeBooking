@@ -1,7 +1,7 @@
 import ExitIcon from "@assets/ExitIcon";
 import "./ExitButton.css";
 
-function ExitButton({ size = 30, position = "static", func }) {
+function ExitButton({ size = 27, position = "static", func }) {
   return (
     <button
       onClick={func}

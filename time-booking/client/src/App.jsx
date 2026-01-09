@@ -8,6 +8,7 @@ import {
 import AuthPage from "@/pages/AuthPage/AuthPage";
 import SideBar from "@/components/SideBar/SideBar";
 import AlertModal from "@/components/AlertModal/AlertModal";
+import ConfirmModal from "@/components/ConfirmModal/ConfirmModal";
 
 import pages from "@/config/pages";
 import { useState, useEffect } from "react";
@@ -99,6 +100,7 @@ function App() {
             />
           </Routes>
           <AlertModal />
+          <ConfirmModal />
         </main>
       </div>
     </Router>

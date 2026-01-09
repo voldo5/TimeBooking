@@ -9,12 +9,15 @@ class RoleService {
             if (!response.data) {
 
                 console.log({ message: 'Error in route get/roles' })
-                return
+                return false
             }
             useRoleStore.getState().setRoles(response.data)
-            useAlertStore.getState().addAlert(`Get roles`, `Count: ${response.data.length}`, "success")
+            // useAlertStore.getState().addAlert(`Get roles`, `Count: ${response.data.length}`, "success")
+            return true
         } catch (e) {
-            useAlertStore.getState().addAlert("Roles not received", e.message, "error")
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Roles not received", errorMessage, "error")
+            return false
         }
     }
 }

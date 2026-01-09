@@ -1,10 +1,33 @@
 .topRightControls {
   position: fixed;
-  right: 50px;
+  right: 20px;
   top: 20px;
   display: flex;
   gap: 12px;
   align-items: center;
   justify-content: space-between;
   z-index: 2;
+}
+
+@media (max-width: 768px) {
+  .topRightControls {
+    gap: 8px;
+  }
+
+  .topRightControls .recordFormButton,
+  .topRightControls .exitButton,
+  .topRightControls .csvGeneratorButton {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .topRightControls .recordFormButton {
+    font-size: 22px !important;
+  }
+
+  .topRightControls .exitButton .exitIcon,
+  .topRightControls .csvGeneratorButton .csvIcon {
+    width: 20px !important;
+    height: 20px !important;
+  }
 }

@@ -21,3 +21,9 @@ a {
 h1 {
   color: #1c63a2;
 }
+
+@media (max-width: 1024px) {
+  h1 {
+    font-size: 24px;
+  }
+}

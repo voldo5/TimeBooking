@@ -6,6 +6,7 @@ export const useRecordStore = create((set) => ({
     addRecord: (newRecord) => set((state) => ({ records: [...state.records, newRecord] })),
     updateRecord: (updatedRecord) => set((state) => ({ records: state.records.map((rec) => (rec.id === updatedRecord.id ? updatedRecord : rec)) })),
     deleteRecord: (deletedRecord) => set((state) => ({ records: state.records.filter((rec) => rec.id !== deletedRecord.id) })),
+    deleteRecords: (projectName) => set((state) => ({ records: state.records.filter((rec) => rec.project !== projectName) })),
 }))
 
 export const useUserStore = create((set) => ({

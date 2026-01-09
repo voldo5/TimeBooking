@@ -10,13 +10,15 @@ class RecordService {
             const response = await api.get('/records')
             if (!response.data) {
                 console.log({ message: "Error in route get/records" })
-                return
+                return false
             }
             useRecordStore.getState().setRecords(response.data)
-            useAlertStore.getState().addAlert(`Get records`, `Count: ${response.data.length}`, "success")
             useLoadStore.getState().setLoading(false)
+            return true
         } catch (e) {
-            useAlertStore.getState().addAlert("Records not received", e.message, "error")
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Records not received", errorMessage, "error")
+            return false
         }
 
     }
@@ -26,13 +28,16 @@ class RecordService {
             const response = await api.post('/record', newRecord)
             if (!response.data) {
                 console.log({ message: "Error in route post/record" })
-                return
+                return false
             }
             useRecordStore.getState().addRecord(response.data)
             useAlertStore.getState().addAlert(`Record added`, `CreatedBy: ${response.data.createdBy}; Comment: ${response.data.comment}`, "success")
+            return true
         } catch (e) {
-            useAlertStore.getState().addAlert("Record not added", e.message, "error")
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Record not added", errorMessage, "error")
             setError("Record not added");
+            return false
         }
     }
 
@@ -41,13 +46,16 @@ class RecordService {
             const response = await api.put(`/record/${updatedRecord.id}`, updatedRecord)
             if (!response.data) {
                 console.log({ message: "Error in route put/record" })
-                return
+                return false
             }
             useRecordStore.getState().updateRecord(response.data)
             useAlertStore.getState().addAlert(`Record updated`, `CreatedBy: ${response.data.createdBy}; Comment: ${response.data.comment}`, "success")
+            return true
         } catch (e) {
-            useAlertStore.getState().addAlert("Record not updated", e.message, "error")
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Record not updated", errorMessage, "error")
             setError("Record not updated");
+            return false
         }
     }
 
@@ -57,12 +65,32 @@ class RecordService {
             const response = await api.delete(`/record/${deletedRecord.id}`)
             if (!response.data) {
                 console.log({ message: "Error in route delete/record" })
-                return
+                return false
             }
             useRecordStore.getState().deleteRecord(response.data)
             useAlertStore.getState().addAlert(`Record deleted`, `CreatedBy: ${response.data.createdBy}; Comment: ${response.data.comment}`, "success")
+            return true
         } catch (e) {
-            useAlertStore.getState().addAlert("Record not deleted", e.message, "error")
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Record not deleted", errorMessage, "error")
+            return false
+        }
+    }
+
+    async deleteExistingRecords(project) {
+        try {
+            const response = await api.delete(`/records`, { data: { project } })
+            if (!response.data) {
+                console.log({ message: "Error in route delete/records" })
+                return false
+            }
+            useRecordStore.getState().deleteRecords(response.data[0].project)
+            useAlertStore.getState().addAlert(`Records deleted`, `Count: ${response.data.length}`, "success")
+            return true
+        } catch (e) {
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Records not deleted", errorMessage, "error")
+            return false
         }
     }
 

@@ -1,0 +1,74 @@
+.confirmPopupContainer {
+  position: fixed;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.5);
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.confirmPopupContent {
+  background-color: #ecf7ff;
+  color: black;
+  width: 30%;
+  margin-top: 25px;
+  padding: 15px 25px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.confirmPopupContent > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 15px;
+}
+
+.confirmPopupContent .confirmButtons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 5px;
+}
+
+.confirmPopupContent .confirmButtons button {
+  cursor: pointer;
+  padding: 10px 0px;
+  width: 80px;
+  color: white;
+  font-weight: 600;
+  border: 0px solid transparent;
+  border-radius: 15px;
+  transition: 0.3s;
+}
+
+.confirmPopupContent .confirmButtons button:first-child {
+  background-color: #1d578b;
+}
+
+.confirmPopupContent .confirmButtons button:last-child {
+  background-color: rgb(145, 32, 32);
+}
+
+.confirmPopupContent .confirmButtons button:first-child:hover {
+  background-color: #1c63a2;
+  border-radius: 12px;
+}
+
+.confirmPopupContent .confirmButtons button:last-child:hover {
+  background-color: rgb(176, 42, 42);
+  border-radius: 12px;
+}
+
+.confirmPopupContent svg {
+  fill: #1e639d;
+  flex-shrink: 0;
+}
+
+.confirmText h3 {
+  color: #1e639d;
+}
