@@ -1,16 +1,11 @@
 import { useProjectStore, useTaskStore } from "@store/store";
-import { useEffect } from "react";
 import "./FilterPanel.css";
 
 function FilterPanel({ filters, setFilters, user }) {
-  const projectNames = useProjectStore((state) => state.projects);
+  const projectNames = useProjectStore((state) => state.projects).map(
+    (project) => project.name,
+  );
   const taskNames = useTaskStore((state) => state.tasks);
-
-  useEffect(() => {
-    if (user.role !== "Admin") {
-      setFilters((filters) => ({ ...filters, createdBy: user.username }));
-    }
-  }, [user?.role, user?.username, setFilters]);
 
   return (
     <div className="filterPanel">
@@ -63,11 +58,10 @@ function FilterPanel({ filters, setFilters, user }) {
       <input
         type="text"
         placeholder="Created By"
-        value={user.role === "Admin" ? filters.createdBy || "" : user.username}
+        value={filters.createdBy || ""}
         onChange={(e) => {
           setFilters((filters) => ({ ...filters, createdBy: e.target.value }));
         }}
-        disabled={user.role === "Admin" ? false : true}
         style={{ color: filters.createdBy ? "black" : "rgba(0, 0, 0, 0.6)" }}
       />
 
@@ -96,7 +90,7 @@ function FilterPanel({ filters, setFilters, user }) {
             toDate: "",
             project: "",
             task: "",
-            createdBy: user.role === "Admin" ? "" : user.username,
+            createdBy: user.role === "User" ? user.username : "",
           }))
         }
         className="resetButton"

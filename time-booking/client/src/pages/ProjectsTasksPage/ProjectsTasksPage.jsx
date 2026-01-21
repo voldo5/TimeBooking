@@ -4,7 +4,7 @@ import RecordForm from "@components/RecordForm/RecordForm";
 import { getProjectsTasksFormConfig } from "@config/formConfigs";
 import {
   useProjectStore,
-  useTaskStore,
+  // useTaskStore,
   useUserStore,
   useRecordStore,
 } from "@store/store";
@@ -24,14 +24,36 @@ function ProjectsTasks({ logOut }) {
 
   const data = useRecordStore((state) => state.records);
   const projects = useProjectStore((state) => state.projects);
-  const tasks = useTaskStore((state) => state.tasks);
+  // const tasks = useTaskStore((state) => state.tasks);
   const authUser = useUserStore((state) => state.authUser);
+  const users = useUserStore((state) => state.users);
 
-  const formConfig = useMemo(() => getProjectsTasksFormConfig(), []);
+  const projectAdmins = useMemo(
+    () =>
+      users
+        .filter((user) => user.role === "ProjectAdmin")
+        .map((user) => user.username), 
+    [users],
+  );
+
+  const projectsWithNames = useMemo(
+    () =>
+      projects.map((project) => ({
+        ...project,
+        projectAdmin: project.projectAdmin?.username || null,
+      })),
+    [projects],
+  );
+
+  const formConfig = useMemo(
+    () => getProjectsTasksFormConfig(["", ...projectAdmins]), 
+    [projectAdmins],
+  );
 
   const projectsColumns = useMemo(
     () => [
-      { id: "project", header: "Project", accessorFn: (row) => row },
+      { accessorKey: "name", header: "Project" },
+      { accessorKey: "projectAdmin", header: "Project Admin" },
       {
         id: "command",
         header: "Command",
@@ -40,19 +62,14 @@ function ProjectsTasks({ logOut }) {
             <button
               className="editButton"
               onClick={() =>
-                openEditorWithRecord({
-                  type: "Project",
-                  name: row.original,
-                })
+                openEditorWithRecord({ type: "Project", ...row.original })
               }
             >
               Edit
             </button>
             <button
               className="deleteButton"
-              onClick={() =>
-                deleteRecord({ type: "Project", name: row.original })
-              }
+              onClick={() => deleteRecord({ type: "Project", ...row.original })}
             >
               Delete
             </button>
@@ -60,37 +77,37 @@ function ProjectsTasks({ logOut }) {
         ),
       },
     ],
-    []
+    [],
   );
 
-  const tasksColumns = useMemo(
-    () => [
-      { id: "task", header: "Task", accessorFn: (row) => row },
-      {
-        id: "command",
-        header: "Command",
-        cell: ({ row }) => (
-          <div className="comButtons">
-            <button
-              className="editButton"
-              onClick={() =>
-                openEditorWithRecord({ type: "Task", name: row.original })
-              }
-            >
-              Edit
-            </button>
-            <button
-              className="deleteButton"
-              onClick={() => deleteRecord({ type: "Task", name: row.original })}
-            >
-              Delete
-            </button>
-          </div>
-        ),
-      },
-    ],
-    []
-  );
+  // const tasksColumns = useMemo(
+  //   () => [
+  //     { id: "task", header: "Task", accessorFn: (row) => row },
+  //     {
+  //       id: "command",
+  //       header: "Command",
+  //       cell: ({ row }) => (
+  //         <div className="comButtons">
+  //           <button
+  //             className="editButton"
+  //             onClick={() =>
+  //               openEditorWithRecord({ type: "Task", name: row.original })
+  //             }
+  //           >
+  //             Edit
+  //           </button>
+  //           <button
+  //             className="deleteButton"
+  //             onClick={() => deleteRecord({ type: "Task", name: row.original })}
+  //           >
+  //             Delete
+  //           </button>
+  //         </div>
+  //       ),
+  //     },
+  //   ],
+  //   [],
+  // );
 
   function openCreator() {
     setEditingRecord(null);
@@ -126,7 +143,7 @@ function ProjectsTasks({ logOut }) {
   async function deleteRecord(deletedRecord) {
     if (deletedRecord.type === "Project") {
       const deletedRecords = data.filter(
-        (record) => record.project == deletedRecord.name
+        (record) => record.project == deletedRecord.name,
       );
       if (deletedRecords.length >= 1) {
         openConfirm(
@@ -134,12 +151,12 @@ function ProjectsTasks({ logOut }) {
           `You can't delete "${deletedRecord.name}" project while there are records associated with it. Do you want to delete all ${deletedRecords.length} records that include "${deletedRecord.name}" project?`,
           async () => {
             const success = await RecordService.deleteExistingRecords(
-              deletedRecord.name
+              deletedRecord.name,
             );
             if (success) {
               await ProjectService.deleteProject(deletedRecord);
             }
-          }
+          },
         );
       } else {
         await ProjectService.deleteProject(deletedRecord);
@@ -151,16 +168,17 @@ function ProjectsTasks({ logOut }) {
 
   return (
     <div className="projectsTasksContainer">
-      <h1>Projects / Tasks</h1>
+      {/* <h1>Projects / Tasks</h1> */}
+      <h1>Projects</h1>
 
       <div className="tablesRow">
         <div className="tableBlock">
-          <Table data={projects} columns={projectsColumns} />
+          <Table data={projectsWithNames} columns={projectsColumns} />
         </div>
 
-        <div className="tableBlock">
+        {/* <div className="tableBlock">
           <Table data={tasks} columns={tasksColumns} />
-        </div>
+        </div> */}
       </div>
 
       <TopRightControls onCreate={openCreator} logOut={logOut} />

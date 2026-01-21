@@ -28,7 +28,7 @@ async function main() {
 
     try {
         await mongoose.connect(`${dbUrl}`)
-        await insertDefaultData(50)
+        await insertDefaultData(150)
         app.listen(PORT, () => console.log(`Listening port ${PORT}`)) 
     }
     catch (e) { console.log(e) }

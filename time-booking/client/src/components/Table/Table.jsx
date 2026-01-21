@@ -14,7 +14,7 @@ function Table({ data, filters, columns }) {
   const [sorting, setSorting] = useState([]);
 
   const columnFilters = useMemo(() => {
-     if (filters) {
+    if (filters) {
       const regularFilter = Object.entries(filters)
         .filter(([id]) => id !== "fromDate" && id !== "toDate")
         .map(([id, value]) => ({
@@ -78,7 +78,7 @@ function Table({ data, filters, columns }) {
                     <span className="titleContainer">
                       {flexRender(
                         header.column.columnDef.header,
-                        header.getContext()
+                        header.getContext(),
                       )}
                       {canSort &&
                         (sortDirection === "asc" ? (
@@ -97,14 +97,21 @@ function Table({ data, filters, columns }) {
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id}>
+            <tr
+              style={{
+                backgroundColor: row.original?.disabled
+                  ? " rgba(219, 80, 80, 0.1)"
+                  : " transparent",
+              }}
+              key={row.id}
+            >
               {row.getVisibleCells().map((cell) => {
                 return (
                   <td key={cell.id}>
                     {flexRender(
                       cell.column.columnDef.cell ??
                         cell.column.columnDef.accessorKey,
-                      cell.getContext()
+                      cell.getContext(),
                     )}
                   </td>
                 );

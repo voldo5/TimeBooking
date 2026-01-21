@@ -25,12 +25,14 @@ function DatePage({ logOut }) {
   const authUser = useUserStore((state) => state.authUser);
   const data = useRecordStore((state) => state.records);
 
-  const projects = useProjectStore((state) => state.projects);
+  const projects = useProjectStore((state) => state.projects).map(
+    (project) => project.name,
+  );
   const tasks = useTaskStore((state) => state.tasks);
 
   const config = useMemo(
     () => getRecordFormConfig(projects, tasks, selectedDate),
-    [projects, tasks, selectedDate]
+    [projects, tasks, selectedDate],
   );
 
   const records = useMemo(() => {
@@ -128,7 +130,7 @@ function DatePage({ logOut }) {
     if (updatedRecord.project && !projects.includes(updatedRecord.project)) {
       await ProjectService.createProject(
         { name: updatedRecord.project },
-        setError
+        setError,
       );
     }
     if (updatedRecord.task && !tasks.includes(updatedRecord.task)) {

@@ -2,30 +2,30 @@ const { getTodayDateString, getRandomDate, getLocalDate } = require("./generateD
 const { getRandomIntFromTo } = require("./generateRandomNumber")
 
 
-function generateRecord(username, projectNames, taskNames) {
+function generateRecord(createdById, projectIds, taskNames) {
     const todayStr = getTodayDateString();
     const todayDate = new Date(todayStr);
-    const date = getRandomDate(todayDate, -50, 0);
+    const date = getRandomDate(todayDate, -100, 0);
 
-    const project = projectNames[getRandomIntFromTo(0, projectNames.length - 1)];
+    const project = projectIds[getRandomIntFromTo(0, projectIds.length - 1)];
     const task = taskNames[getRandomIntFromTo(0, taskNames.length - 1)];
     const effort = getRandomIntFromTo(1, 8);
-    const comment = ``;
+    const comment = "";
 
     return {
         date,
         project,
         task,
         effort,
-        createdBy: username,
+        createdBy: createdById,
         comment,
     };
 }
 
-function generateRecords(count, username, projectNames, taskNames) {
+function generateRecords(count, createdById, projectIds, taskNames) {
     const records = [];
     for (let i = 0; i < count; i++) {
-        records.push(generateRecord(username, projectNames, taskNames));
+        records.push(generateRecord(createdById, projectIds, taskNames));
     }
     return records;
 }
@@ -36,11 +36,11 @@ function formatRecord(record) {
     return {
         id: record._id,
         date: getLocalDate(record.date),
-        project: record.project,
+        project: record.project.name,
         task: record.task,
         effort: record.effort,
         comment,
-        createdBy: record.createdBy,
+        createdBy: record.createdBy.username,
     }
 }
 

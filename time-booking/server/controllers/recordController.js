@@ -1,4 +1,6 @@
 const Record = require("../models/Record")
+const Project = require("../models/Project")
+const User = require("../models/User")
 const { formatRecord } = require("../utils/generateRecords")
 
 
@@ -6,101 +8,274 @@ const { formatRecord } = require("../utils/generateRecords")
 class recordController {
     async getRecords(req, res) {
         try {
-            let records = await Record.find()
+            const user = req.user
+            let records
 
-            if (!records) {
-                return res.status(400).json({ message: "Records not found" })
+            if (user.role === "Admin") {
+                const allProjects = await Project.find({}).select('_id')
+                const projectIds = allProjects.map(project => project._id)
+                records = await Record.find({ project: { $in: projectIds } }).populate("project createdBy", "-password").select("-password")
+            } else if (user.role === "ProjectAdmin" || user.role === "ProjectAdminDeputy") {
+                let adminId = user.id
+
+                if (user.role === "ProjectAdminDeputy") {
+                    const deputyUser = await User.findById(user.id).select("deputyOf")
+                    if (!deputyUser || !deputyUser.deputyOf) {
+                        return res.status(404).json({ message: "Deputy admin not found" })
+                    }
+                    adminId = deputyUser.deputyOf
+                }
+
+                const adminUser = await User.findById(adminId).select("projects")
+                if (!adminUser) {
+                    return res.status(404).json({ message: "Admin user not found" })
+                }
+
+                const projectIds = adminUser.projects || []
+                records = await Record.find({ project: { $in: projectIds } }).populate("project createdBy", "-password").select("-password")
+            } else {
+                records = await Record.find({ createdBy: user.id }).populate("project createdBy", "-password").select("-password")
             }
-            const recordsData = records.map(formatRecord)
 
+            const recordsData = records.map(record => formatRecord(record))
 
-            console.log("All records sent")
-            res.status(200).json(recordsData);
+            console.log("Records sent")
+            res.status(200).json(recordsData)
         } catch (e) {
-            console.log("Rote /server/records don't work")
-            res.status(400).json({ message: "Server error", error: e.message });
+            console.log("Route /server/records don't work")
+            res.status(400).json({ message: "Server error", error: e.message })
         }
 
     }
 
     async newRecord(req, res) {
         try {
-            const newRecord = req.body
-            if (!newRecord) {
-                return res.status(400).json({ message: "Failed to add record" })
+            const user = req.user
+            const { date, project, task, effort, comment, createdBy } = req.body
+
+            if (user?.disabled) {
+                return res.status(403).json({ message: "This account is disabled" })
             }
 
-            const newRecordData = await Record.insertOne(newRecord)
-            const newFormatedData = formatRecord(newRecordData)
+            if (!date || !project || !task || !effort) {
+                return res.status(400).json({ message: "Date, project, task, and effort are required" })
+            }
 
-            console.log(`Record added ${newFormatedData}`)
-            res.status(200).json(newFormatedData);
+
+            const projectDoc = await Project.findOne({ name: project }).populate("projectAdmin").select("-password")
+            const createdByUser = await User.findOne({ username: createdBy })
+
+
+            if (projectDoc.disabled) {
+                return res.status(400).json({ message: "Project is disabled" })
+            }
+
+            let hasAccess = false
+
+            if (user.role === "Admin") {
+                hasAccess = true
+            } else if (user.role === 'ProjectAdmin' || user.role === 'ProjectAdminDeputy') {
+                let adminId = user.id
+
+                if (user.role === 'ProjectAdminDeputy') {
+                    const deputyUser = await User.findById(user.id).select("deputyOf").select("-password")
+                    if (deputyUser && deputyUser.deputyOf) {
+                        adminId = deputyUser.deputyOf
+                    }
+                }
+
+                hasAccess = projectDoc.projectAdmin?._id?.equals(adminId)
+            } else {
+                const currentUser = await User.findById(user.id).select("projectAdmin")
+                hasAccess = currentUser.projectAdmin?.equals(projectDoc.projectAdmin?._id)
+            }
+
+            if (!hasAccess) {
+                return res.status(403).json({ message: "Insufficient permissions for this project" })
+            }
+
+            const recordData = { date, project: projectDoc._id, task, effort, createdBy: createdByUser.id, comment }
+            const record = new Record(recordData)
+            await record.save()
+
+            const populatedRecord = await Record.findById(record._id).populate("project createdBy", "-password").select("-password")
+
+            console.log(`Record added ${formatRecord(populatedRecord)}`)
+            res.status(200).json(formatRecord(populatedRecord))
         } catch (e) {
-            console.log("Rote /server/record' don't work")
-            res.status(400).json({ message: "Server error", error: e.message });
+            console.log("Route /server/record don't work")
+            res.status(400).json({ message: "Server error", error: e.message })
         }
     }
 
     async editRecord(req, res) {
         try {
+            const user = req.user
             const id = req.params.id
-            const updatedRecord = req.body
+            const { date, project, task, effort, comment, createdBy } = req.body
 
-            if (!id || !updatedRecord) {
-                return res.status(400).json({ message: `Record id and updated data are required` });
+            if (user?.disabled) {
+                return res.status(403).json({ message: "This account is disabled" })
             }
 
-            await Record.findByIdAndUpdate(id, updatedRecord);
+            if (!id) {
+                return res.status(400).json({ message: `Record id and updated data are required` })
+            }
 
-            console.log(`Record that was created by ${updatedRecord.createdBy} at ${updatedRecord.date} updated`)
-            res.status(200).json(updatedRecord);
+            const record = await Record.findById(id).populate("project createdBy", "-password").select("-password")
+            if (!record) {
+                return res.status(404).json({ message: "Record not found" })
+            }
+
+            const projectDoc = await Project.findOne({ name: project }).populate("projectAdmin").select("-password")
+            if (projectDoc?.disabled) {
+                return res.status(400).json({ message: "Project is disabled" })
+            }
+
+
+            let hasAccess = false
+            if (user.role === "Admin") {
+                hasAccess = true
+            } else if (user.role === "ProjectAdmin" || user.role === "ProjectAdminDeputy") {
+                let adminId = user.id
+
+                if (user.role === "ProjectAdminDeputy") {
+                    const deputyUser = await User.findById(user.id).select("deputyOf")
+                    if (deputyUser && deputyUser.deputyOf) {
+                        adminId = deputyUser.deputyOf
+                    }
+                }
+
+                hasAccess = projectDoc.projectAdmin?._id?.equals(adminId)
+            } else {
+                hasAccess = record.createdBy.equals(user.id)
+            }
+
+            if (!hasAccess) {
+                return res.status(403).json({ message: "Insufficient permissions" })
+            }
+
+
+            const updateData = { date, task, effort, comment, project: projectDoc._id }
+            const updatedRecord = await Record.findByIdAndUpdate(id, updateData, { new: true }).populate("project createdBy", "-password").select("-password")
+
+
+            console.log(`Record that was created by ${createdBy} at ${date} updated`)
+            res.status(200).json(formatRecord(updatedRecord))
         } catch (e) {
-            console.log("Rote /server/record/id don't work")
-            res.status(400).json({ message: "Server error", error: e.message });
+            console.log("Route /server/record/id don't work")
+            res.status(400).json({ message: "Server error", error: e.message })
         }
     }
 
     async deleteRecord(req, res) {
         try {
+            const user = req.user
             const id = req.params.id
 
-            if (!id) {
-                return res.status(400).json({ message: `Record id are required` });
+            if (user?.disabled) {
+                return res.status(403).json({ message: "This account is disabled" })
             }
 
-            const deletedRecord = await Record.findByIdAndDelete(id)
+            if (!id) {
+                return res.status(400).json({ message: `Record id is required` })
+            }
+
+            const record = await Record.findById(id).populate("project createdBy", "-password").select("-password")
+            if (!record) {
+                return res.status(404).json({ message: "Record not found" })
+            }
+
+            const projectDoc = record.project
+
+            let hasAccess = false
+
+            if (user.role === "Admin") {
+                hasAccess = true
+            } else if (user.role === 'ProjectAdmin' || user.role === 'ProjectAdminDeputy') {
+                let adminId = user.id
+
+                if (user.role === 'ProjectAdminDeputy') {
+                    const deputyUser = await User.findById(user.id).select("deputyOf")
+                    if (deputyUser && deputyUser.deputyOf) {
+                        adminId = deputyUser.deputyOf
+                    }
+                }
+
+                hasAccess = projectDoc?.projectAdmin?._id?.equals(adminId)
+            } else {
+                hasAccess = record.createdBy.equals(user.id)
+            }
+
+            if (!hasAccess) {
+                return res.status(403).json({ message: "Insufficient permissions" })
+            }
+
+            const deletedRecord = await Record.findByIdAndDelete(id).populate("project createdBy", "-password").select("-password")
             const newFormatedData = formatRecord(deletedRecord)
 
-            console.log(`Record that was created by ${deletedRecord.createdBy} at ${deletedRecord.date} deleted`)
-            res.status(200).json(newFormatedData);
+            console.log(`Record ${id} deleted`)
+            res.status(200).json(newFormatedData)
         } catch (e) {
-            console.log("Rote /server/record/id don't work")
-            res.status(400).json({ message: "Server error", error: e.message });
+            console.log("Route /server/record/id don't work")
+            res.status(400).json({ message: "Server error", error: e.message })
         }
     }
 
 
     async deleteRecords(req, res) {
         try {
-            const { project } = req.body
+            const { project: projectName } = req.body
+            const user = req.user
 
-            if (!project) {
-                return res.status(400).json({ message: `Project name is required` });
+            if (user?.disabled) {
+                return res.status(403).json({ message: "This account is disabled" })
             }
 
-            const deletedRecord = await Record.find({ project })
-            await Record.deleteMany({ project })
+            if (!projectName) {
+                return res.status(400).json({ message: `Project name is required` })
+            }
 
+            const projectDoc = await Project.findOne({ name: projectName }).populate("projectAdmin").select("-password")
+            if (!projectDoc) {
+                return res.status(404).json({ message: "Project not found" })
+            }
+
+            let hasAccess = false
+            if (user.role === "Admin") {
+                hasAccess = true
+            } else if (user.role === "ProjectAdmin" || user.role === "ProjectAdminDeputy") {
+                let adminId = user.id
+
+                if (user.role === 'ProjectAdminDeputy') {
+                    const deputyUser = await User.findById(user.id).select("deputyOf")
+                    if (deputyUser && deputyUser.deputyOf) {
+                        adminId = deputyUser.deputyOf
+                    }
+                }
+
+                hasAccess = projectDoc?.projectAdmin?._id?.equals(adminId)
+            } else {
+                return res.status(403).json({ message: "Insufficient permissions" })
+            }
+
+            if (!hasAccess) {
+                return res.status(403).json({ message: "Insufficient permissions" })
+            }
+
+            const deletedRecord = await Record.find({ project: projectDoc._id }).populate("project createdBy", "-password").select("-password")
             const newFormatedData = deletedRecord.map(formatRecord)
 
+            await Record.deleteMany({ project: projectDoc._id })
+
             console.log(`Records have been deleted, count: ${newFormatedData.length}`)
-            res.status(200).json(newFormatedData);
+            res.status(200).json(newFormatedData)
         } catch (e) {
-            console.log("Rote /server/records don't work")
-            res.status(400).json({ message: "Server error", error: e.message });
+            console.log("Route /server/records don't work")
+            res.status(400).json({ message: "Server error", error: e.message })
         }
     }
 }
 
 
-module.exports = new recordController()  
+module.exports = new recordController()

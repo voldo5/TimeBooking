@@ -31,8 +31,10 @@ export const useProjectStore = create((set) => ({
     projects: [],
     setProjects: (newProjects) => set({ projects: [...newProjects] }),
     addProject: (newProject) => set((state) => ({ projects: [...state.projects, newProject] })),
-    updateProject: (updatedProject) => set((state) => ({ projects: state.projects.map((proj) => (proj === updatedProject.oldData ? updatedProject.name : proj)) })),
-    deleteProject: (deleted) => set((state) => ({ projects: state.projects.filter((proj) => proj !== deleted.name) })),
+    updateProject: (updatedProject) => set((state) => ({
+        projects: state.projects.map((proj) => (proj._id === updatedProject._id ? updatedProject : proj))
+    })),
+    deleteProject: (deleted) => set((state) => ({ projects: state.projects.filter((proj) => proj._id !== deleted._id) })),
 }))
 
 export const useTaskStore = create((set) => ({

@@ -28,8 +28,8 @@ serverRouter.delete('/records', authMiddleware, recordController.deleteRecords)
 
 serverRouter.get('/projects', authMiddleware, projectController.getProjects)
 serverRouter.post('/project', authMiddleware, projectController.newProject)
-serverRouter.put('/project/:name', authMiddleware, projectController.editProject)
-serverRouter.delete('/project/:name', authMiddleware, projectController.deleteProject)
+serverRouter.put('/project/:id', authMiddleware, projectController.editProject)
+serverRouter.delete('/project/:id', authMiddleware, projectController.deleteProject)
 
 serverRouter.get('/tasks', authMiddleware, taskController.getTasks)
 serverRouter.post('/task', authMiddleware, taskController.newTask)

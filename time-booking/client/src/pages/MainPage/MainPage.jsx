@@ -23,12 +23,22 @@ function MainPage({ isLoading, logOut }) {
 
   const authUser = useUserStore((state) => state.authUser);
   const records = useRecordStore((state) => state.records);
-  const projects = useProjectStore((state) => state.projects);
+
   const tasks = useTaskStore((state) => state.tasks);
 
+  const projects = useProjectStore((state) => state.projects);
+
+  const enabledProjectNames = useMemo(
+    () =>
+      projects
+        .filter((project) => !project.disabled)
+        .map((project) => project.name),
+    [projects],
+  );
+
   const recordFormConfig = useMemo(
-    () => getRecordFormConfig(projects, tasks),
-    [projects, tasks]
+    () => getRecordFormConfig(enabledProjectNames, tasks),
+    [enabledProjectNames, tasks],
   );
 
   const columns = useMemo(
@@ -93,7 +103,7 @@ function MainPage({ isLoading, logOut }) {
         ),
       },
     ],
-    []
+    [],
   );
 
   function openCreator() {
@@ -126,7 +136,7 @@ function MainPage({ isLoading, logOut }) {
     if (updatedRecord.project && !projects.includes(updatedRecord.project)) {
       await ProjectService.createProject(
         { name: updatedRecord.project },
-        setError
+        setError,
       );
     }
     if (updatedRecord.task && !tasks.includes(updatedRecord.task)) {

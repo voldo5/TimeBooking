@@ -51,6 +51,18 @@ function RecordForm({
           onChange={(e) => handleChange(field.name, e.target.value)}
         />
       );
+    } else if (field.type === "checkbox") {
+      const isChecked = formValues[field.name] || false;
+      return (
+        <label className="checkbox">
+          <input
+            type={field.type}
+            checked={isChecked}
+            onChange={(e) => handleChange(field.name, e.target.checked)}
+          />
+          <span className="checkbox-mark"></span>
+        </label>
+      );
     } else if (field.type === "select") {
       const disableInputForPage =
         config?.page === "Users" ||
@@ -145,7 +157,7 @@ function RecordForm({
       };
     } else if (config.page === "Projects/Tasks") {
       record = {
-        oldData: initialData?.name || "",
+        _id: initialData?._id || "",
         ...formValues,
       };
     }
@@ -166,16 +178,31 @@ function RecordForm({
         <h2>{initialData ? config.title.edit : config.title.create}</h2>
 
         <form onSubmit={handleSubmit}>
-          {config.fields.map((field) => (
-            <div key={field.name}>
-              <label>
-                {field.required && "*"}
-                {field.label}:
-              </label>
-              {renderField(field)}
-            </div>
-          ))}
+          {config.fields.map((field) => {
+            if (
+              field.name === "deputyOf" &&
+              formValues.role !== "ProjectAdminDeputy"
+            ) {
+              return null;
+            }
+            if (
+              field.name === "projectAdmin" &&
+              formValues.role !== "User" &&
+              config.page === "Users"
+            ) {
+              return null;
+            }
 
+            return (
+              <div key={field.name}>
+                <label>
+                  {field.required && "*"}
+                  {field.label}:
+                </label>
+                {renderField(field)}
+              </div>
+            );
+          })}
           {error && <div style={{ color: "red" }}>{error}</div>}
           <input type="submit" value="Submit" />
         </form>

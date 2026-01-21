@@ -68,12 +68,14 @@ class TokenService {
             return null
         }
 
-        const user = await User.findById(userData.id)
-        const tokens = this.generateTokens({ id: user._id, role: user.role })
+        const user = await User.findById(userData.id).populate("role");
+        if (!user) return null;
+
+        const tokens = this.generateTokens({ id: user._id, role: user.role.value, disabled: user.disabled })
 
         await this.saveToken(user._id, tokens.refreshToken)
         return {
-            tokens: { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken }, username: user.username, role: user.role, id: user._id
+            tokens: { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken }, username: user.username, role: user.role.value, id: user._id
         }
     }
 }

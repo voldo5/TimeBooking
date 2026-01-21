@@ -27,8 +27,8 @@ class ProjectService {
                 console.log({ message: 'Error in route post/project' })
                 return false
             }
-            useProjectStore.getState().addProject(response.data.name)
-            useAlertStore.getState().addAlert(`Project added`, `Count: ${response.data.name}`, "success")
+            useProjectStore.getState().addProject(response.data)
+            useAlertStore.getState().addAlert(`Project added`, `Name: ${response.data.name}`, "success")
             return true
         } catch (e) {
             setError?.('Project not added')
@@ -40,13 +40,13 @@ class ProjectService {
 
     async editProject(updatedProject, setError) {
         try {
-            const response = await api.put(`/project/${updatedProject.oldData}`, updatedProject)
+            const response = await api.put(`/project/${updatedProject._id}`, updatedProject)
             if (!response.data) {
                 console.log({ message: 'Error in route put/project' })
                 return false
             }
             useProjectStore.getState().updateProject(response.data)
-            useAlertStore.getState().addAlert(`Project updated`, `Count: ${response.data.name}`, "success")
+            useAlertStore.getState().addAlert(`Project updated`, `Name: ${response.data.name}`, "success")
             return true
         } catch (e) {
             setError?.('Project not updated')
@@ -58,13 +58,13 @@ class ProjectService {
 
     async deleteProject(deletedProject) {
         try {
-            const response = await api.delete(`/project/${deletedProject.name}`)
+            const response = await api.delete(`/project/${deletedProject._id}`)
             if (!response.data) {
                 console.log({ message: 'Error in route delete/project' })
                 return false
             }
             useProjectStore.getState().deleteProject(response.data)
-            useAlertStore.getState().addAlert(`Project deleted`, `Count: ${response.data.name}`, "success")
+            useAlertStore.getState().addAlert(`Project deleted`, `Name: ${response.data.name}`, "success")
             return true
         } catch (e) {
             const errorMessage = e.response?.data?.message || e.message || 'Unknown error';

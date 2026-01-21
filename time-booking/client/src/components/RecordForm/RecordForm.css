@@ -53,6 +53,57 @@
   font-family: inherit;
 }
 
+.recordFormContainer input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.recordFormContainer .checkbox {
+  width: 25px;
+  margin-top: 5px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.recordFormContainer .checkbox-mark {
+  position: relative;
+  width: inherit;
+  height: 25px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.recordFormContainer .checkbox-mark::after {
+  content: "✔";
+  opacity: 0;
+  color: white;
+  transition: opacity 0.3s ease;
+}
+
+.recordFormContainer input[type="checkbox"]:checked + .checkbox-mark {
+  background-color: #1c63a2;
+  border-color: #1c63a2;
+}
+
+.recordFormContainer input[type="checkbox"]:checked + .checkbox-mark::after {
+  opacity: 1;
+}
+
+.recordFormContainer .checkbox:hover .checkbox-mark {
+  background-color: #e0e0e0;
+  border-color: #999;
+}
+
 .recordFormContainer textarea:focus,
 .recordFormContainer select:focus,
 .recordFormContainer input:focus {
@@ -81,7 +132,7 @@
 .recordFormContainer .selectToggleButton {
   width: 30px;
   height: 40px;
-  background-color: #28a745;
+  background-color: #1c63a2;
   color: white;
   border: none;
   border-radius: 4px;
@@ -89,6 +140,12 @@
   margin-top: 5px;
   margin-bottom: 10px;
   font-size: 16px;
+  transition: 0.3s;
+}
+
+.recordFormContainer .selectToggleButton:hover {
+  background-color: #1d578b;
+  border-radius: 8px;
 }
 
 .recordFormContainer .selectToggleButton:disabled,
@@ -113,7 +170,10 @@
 
 .recordFormContainer .selectDropdown li {
   padding: 5px;
+  height: 21px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
   cursor: pointer;
+  transition: 0.3s;
 }
 
 .recordFormContainer .selectDropdown li:hover {

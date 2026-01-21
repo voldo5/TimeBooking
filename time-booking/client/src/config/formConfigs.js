@@ -51,9 +51,7 @@ export const getRecordFormConfig = (projects, tasks, defaultDate = getTodayDateS
 
 
 
-export const getUserFormConfig = (roles) => {
-    const adminRole = roles.find(role => role.name === "Admin")
-
+export const getUserFormConfig = (roles, projectAdmins) => {
     return {
         fields: [
             {
@@ -76,7 +74,27 @@ export const getUserFormConfig = (roles) => {
                 type: "select",
                 options: roles || [],
                 required: true,
-                defaultValue: adminRole || "Admin",
+                defaultValue: "Admin",
+            },
+            {
+                name: "deputyOf",
+                label: "DeputyOf",
+                type: "select",
+                options: projectAdmins || [],
+                defaultValue: "",
+            },
+            {
+                name: "projectAdmin",
+                label: "ProjectAdmin",
+                type: "select",
+                options: projectAdmins || [],
+                defaultValue: "",
+            },
+            {
+                name: "disabled",
+                label: "Disabled",
+                type: "checkbox",
+                defaultValue: false,
             },
         ],
         title: {
@@ -87,7 +105,7 @@ export const getUserFormConfig = (roles) => {
     }
 }
 
-export const getProjectsTasksFormConfig = () => {
+export const getProjectsTasksFormConfig = (projectAdmins) => {
     return {
         fields: [
             {
@@ -105,7 +123,20 @@ export const getProjectsTasksFormConfig = () => {
                 required: true,
                 defaultValue: "",
             },
-         ],
+            {
+                name: "projectAdmin",
+                label: "ProjectAdmin",
+                type: "select",
+                options: projectAdmins || [],
+                defaultValue: "",
+            },
+            {
+                name: "disabled",
+                label: "Disabled",
+                type: "checkbox",
+                defaultValue: false,
+            },
+        ],
         title: {
             create: "Create Project/Task",
             edit: "Edit Project/Task",

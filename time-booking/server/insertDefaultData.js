@@ -12,20 +12,34 @@ const bcrypt = require("bcryptjs")
 async function insertDefaultData(recordCount = 50) {
     try {
         const roles = await Role.find()
-        if (roles.length < 2 || !roles) {
-            const userRole = new Role({ value: "User" })
-            const adminRole = new Role({ value: "Admin" })
-            await userRole.save()
-            await adminRole.save()
-            console.log("Default admin and user roles inserted")
+        if (roles.length < 4) {
+            const allRoles = [
+                new Role({ value: "Admin" }),
+                new Role({ value: "User" }),
+                new Role({ value: "ProjectAdmin" }),
+                new Role({ value: "ProjectAdminDeputy" }),
+            ];
+            await Role.insertMany(allRoles);
+            console.log("Default roles inserted")
         }
 
         const users = await User.find()
-        if (users.length === 0 || !users) {
-            const userRole = await Role.findOne({ value: "Admin" })
+        if (users.length === 0) {
+            const adminRole = await Role.findOne({ value: "Admin" });
+            const projectAdminRole = await Role.findOne({ value: "ProjectAdmin" });
+            const deputyRole = await Role.findOne({ value: "ProjectAdminDeputy" });
+            const userRole = await Role.findOne({ value: "User" });
+
             const hashPassword = bcrypt.hashSync(`123`, 7);
-            const defaultUser = new User({ username: "Admin", password: hashPassword, role: userRole.value })
-            await User.insertOne(defaultUser)
+
+            const testUsers = [
+                new User({ username: "Admin", password: hashPassword, role: adminRole._id }),
+                new User({ username: "ProjectAdmin", password: hashPassword, role: projectAdminRole._id }),
+                new User({ username: "ProjectAdminDeputy", password: hashPassword, role: deputyRole._id }),
+                new User({ username: "Vlad", password: hashPassword, role: userRole._id })
+            ];
+
+            await User.insertMany(testUsers)
             console.log("Default admin user inserted")
         }
 
@@ -36,7 +50,7 @@ async function insertDefaultData(recordCount = 50) {
             { name: "Database-connect" },
             { name: "GitHub Mastering" },
         ]
-        if (!projects || projects.length === 0) {
+        if (projects.length === 0) {
             await Project.insertMany(defaultProjects)
             console.log("Default projects inserted")
         }
@@ -50,17 +64,23 @@ async function insertDefaultData(recordCount = 50) {
             { name: "Coding Tasks" },
             { name: "Communication" },
         ]
-        if (!tasks || tasks.length === 0) {
+        if (tasks.length === 0) {
             await Task.insertMany(defaultTasks)
             console.log("Default tasks inserted")
         }
 
         const records = await Record.find()
         if (records.length === 0 || !records) {
-            const adminRole = new Role({ value: "Admin" })
-            const defaultData = generateRecords(recordCount, adminRole.value, defaultProjects, defaultTasks)
-            await Record.insertMany(defaultData)
-            console.log("Default records inserted")
+            const adminUser = await User.findOne({ username: "Admin" });
+            const allProjects = await Project.find({}, '_id name');
+            const allTasks = await Task.find({}, 'name');
+
+            const projectIds = allProjects.map(project => project._id);
+            const taskNames = allTasks.map(task => task.name);
+
+            const defaultData = generateRecords(recordCount, adminUser._id, projectIds, taskNames);
+            await Record.insertMany(defaultData);
+            console.log("Records inserted");
         }
     }
     catch (e) {

@@ -14,7 +14,34 @@ function UsersPage({ logOut }) {
   const roles = useRoleStore((state) => state.roles);
   const authUser = useUserStore((state) => state.authUser);
 
-  const userFormConfig = useMemo(() => getUserFormConfig(roles), [roles]);
+  const formattedUsers = useMemo(
+    () =>
+      users.map((user) => {
+        const displayedRole =
+          user.role === "ProjectAdminDeputy" && user.deputyOf
+            ? `Deputy of ${user.deputyOf}`
+            : user.role;
+
+        return {
+          ...user,
+          displayedRole,
+        };
+      }),
+    [users],
+  );
+
+  const projectAdmins = useMemo(
+    () =>
+      users
+        .filter((user) => user.role === "ProjectAdmin")
+        .map((user) => user.username),
+    [users],
+  );
+
+  const userFormConfig = useMemo(
+    () => getUserFormConfig(roles, ["", ...projectAdmins]),
+    [roles, projectAdmins],
+  );
 
   const columns = useMemo(
     () => [
@@ -23,8 +50,12 @@ function UsersPage({ logOut }) {
         header: "Username",
       },
       {
-        accessorKey: "role",
+        accessorKey: "displayedRole",
         header: "Role",
+      },
+      {
+        accessorKey: "projectAdmin",
+        header: "ProjectAdmin",
       },
       {
         id: "command",
@@ -47,7 +78,7 @@ function UsersPage({ logOut }) {
         ),
       },
     ],
-    []
+    [],
   );
 
   function openCreator() {
@@ -80,7 +111,7 @@ function UsersPage({ logOut }) {
   return (
     <div className="userContainer">
       <h1> Users Page</h1>
-      <Table data={users} columns={columns} />
+      <Table data={formattedUsers} columns={columns} />
 
       <TopRightControls onCreate={openCreator} logOut={logOut} />
 
