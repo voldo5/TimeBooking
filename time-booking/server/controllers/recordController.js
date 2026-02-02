@@ -53,9 +53,6 @@ class recordController {
             const user = req.user
             const { date, project, task, effort, comment, createdBy } = req.body
 
-            if (user?.disabled) {
-                return res.status(403).json({ message: "This account is disabled" })
-            }
 
             if (!date || !project || !task || !effort) {
                 return res.status(400).json({ message: "Date, project, task, and effort are required" })
@@ -112,11 +109,7 @@ class recordController {
         try {
             const user = req.user
             const id = req.params.id
-            const { date, project, task, effort, comment, createdBy } = req.body
-
-            if (user?.disabled) {
-                return res.status(403).json({ message: "This account is disabled" })
-            }
+            const { date, project: newProjectName, task, effort, comment, createdBy } = req.body
 
             if (!id) {
                 return res.status(400).json({ message: `Record id and updated data are required` })
@@ -127,11 +120,25 @@ class recordController {
                 return res.status(404).json({ message: "Record not found" })
             }
 
-            const projectDoc = await Project.findOne({ name: project }).populate("projectAdmin").select("-password")
-            if (projectDoc?.disabled) {
+
+            const newProjectDoc = await Project.findOne({ name: newProjectName }).populate("projectAdmin").select("-password")
+            if (!newProjectDoc) {
+                return res.status(404).json({ message: "Project not found" })
+            }
+            if (newProjectDoc.disabled) {
                 return res.status(400).json({ message: "Project is disabled" })
             }
 
+
+            const oldProjectId = record.project?._id
+            const newProjectId = newProjectDoc._id
+            if (oldProjectId && !oldProjectId.equals(newProjectId)) {
+
+                const oldProjectDoc = await Project.findById(oldProjectId).select("disabled")
+                if (oldProjectDoc?.disabled) {
+                    return res.status(400).json({ message: "Old project is disabled, cannot edit record" })
+                }
+            }
 
             let hasAccess = false
             if (user.role === "Admin") {
@@ -146,7 +153,7 @@ class recordController {
                     }
                 }
 
-                hasAccess = projectDoc.projectAdmin?._id?.equals(adminId)
+                hasAccess = newProjectDoc.projectAdmin?._id?.equals(adminId)
             } else {
                 hasAccess = record.createdBy.equals(user.id)
             }
@@ -155,10 +162,8 @@ class recordController {
                 return res.status(403).json({ message: "Insufficient permissions" })
             }
 
-
-            const updateData = { date, task, effort, comment, project: projectDoc._id }
+            const updateData = { date, task, effort, comment, project: newProjectId }
             const updatedRecord = await Record.findByIdAndUpdate(id, updateData, { new: true }).populate("project createdBy", "-password").select("-password")
-
 
             console.log(`Record that was created by ${createdBy} at ${date} updated`)
             res.status(200).json(formatRecord(updatedRecord))
@@ -168,14 +173,12 @@ class recordController {
         }
     }
 
+
     async deleteRecord(req, res) {
         try {
             const user = req.user
             const id = req.params.id
 
-            if (user?.disabled) {
-                return res.status(403).json({ message: "This account is disabled" })
-            }
 
             if (!id) {
                 return res.status(400).json({ message: `Record id is required` })
@@ -228,9 +231,6 @@ class recordController {
             const { project: projectName } = req.body
             const user = req.user
 
-            if (user?.disabled) {
-                return res.status(403).json({ message: "This account is disabled" })
-            }
 
             if (!projectName) {
                 return res.status(400).json({ message: `Project name is required` })

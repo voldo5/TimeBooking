@@ -117,7 +117,11 @@ function DatePage({ logOut }) {
 
   async function addRecord(newRecord, setError) {
     if (newRecord.project && !projects.includes(newRecord.project)) {
-      await ProjectService.createProject({ name: newRecord.project }, setError);
+      await ProjectService.createProject(
+        { name: newRecord.project },
+        setError,
+        true,
+      );
     }
     if (newRecord.task && !tasks.includes(newRecord.task)) {
       await TaskService.createTask({ name: newRecord.task }, setError);
@@ -131,6 +135,7 @@ function DatePage({ logOut }) {
       await ProjectService.createProject(
         { name: updatedRecord.project },
         setError,
+        true,
       );
     }
     if (updatedRecord.task && !tasks.includes(updatedRecord.task)) {

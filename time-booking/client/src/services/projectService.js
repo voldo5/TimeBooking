@@ -15,12 +15,13 @@ class ProjectService {
             return true
         } catch (e) {
             const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useProjectStore.getState().setProjects([])
             useAlertStore.getState().addAlert("Projects not received", errorMessage, "error")
             return false
         }
     }
 
-    async createProject(newProject, setError) {
+    async createProject(newProject, setError, isRecordCreating = false) {
         try {
             const response = await api.post('/project', newProject)
             if (!response.data) {
@@ -33,7 +34,9 @@ class ProjectService {
         } catch (e) {
             setError?.('Project not added')
             const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
-            useAlertStore.getState().addAlert("Project not added", errorMessage, "error")
+            if (!isRecordCreating && e.response?.data?.message !== "Project already exists") {
+                useAlertStore.getState().addAlert("Project not added", errorMessage, "error")
+            }
             return false
         }
     }

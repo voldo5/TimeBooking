@@ -10,6 +10,10 @@ class authController {
             const { username, password } = req.body
             const user = await User.findOne({ username: username }).populate("role")
 
+            if (user?.disabled) {
+                return res.status(403).json({ message: "This account is disabled" })
+            }
+
             if (!user) {
                 return res.status(400).json({ message: `User ${username} not found` })
             }
@@ -65,7 +69,7 @@ class authController {
         }
         catch (e) {
             console.log("Route /server/refresh don't work")
-            res.status(400).json({ message: "Server error", error: e.message })
+            res.status(400).json({ message: "Server error", error: e.message }) 
         }
     }
 }

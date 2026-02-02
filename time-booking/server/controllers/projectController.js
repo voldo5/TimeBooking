@@ -50,9 +50,6 @@ class projectController {
             const user = req.user
             const { name, projectAdmin, disabled } = req.body
 
-            if (user?.disabled) {
-                return res.status(403).json({ message: "This account is disabled" })
-            }
 
             if (!name?.trim()) {
                 return res.status(400).json({ message: "Project name is required" })
@@ -102,9 +99,6 @@ class projectController {
             const user = req.user
             const projectId = req.params.id
 
-            if (user?.disabled) {
-                return res.status(403).json({ message: "This account is disabled" })
-            }
 
             const { name, disabled, projectAdmin: newProjectAdminName } = req.body
 
@@ -192,9 +186,6 @@ class projectController {
             const user = req.user
             const projId = req.params.id
 
-            if (user?.disabled) {
-                return res.status(403).json({ message: "This account is disabled" })
-            }
 
             if (!projId) {
                 return res.status(400).json({ message: "Project id required" })

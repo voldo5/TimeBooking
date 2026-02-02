@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import AuthService from "@services/authService";
-import { useUserStore } from "@store/store";
 import "./AuthPage.css";
 
 function AuthPage({ isLogged, setIsLogged }) {
@@ -9,7 +8,6 @@ function AuthPage({ isLogged, setIsLogged }) {
   const [password, setPassword] = useState("123");
   const [userName, setUserName] = useState("Admin");
   const [error, setError] = useState("");
-  const setAuthUser = useUserStore((state) => state.setAuthUser);
 
   useEffect(() => {
     if (isLogged) navigate("/");
@@ -23,14 +21,12 @@ function AuthPage({ isLogged, setIsLogged }) {
       return;
     }
 
-    const user = await AuthService.loginUser(
+    const isSuccess = await AuthService.loginUser(
       { username: userName, password },
-      setError
+      setError,
     );
-    if (user) {
-      setAuthUser(user);
-      setIsLogged(true);
-    }
+
+    setIsLogged(isSuccess);
   }
 
   return (

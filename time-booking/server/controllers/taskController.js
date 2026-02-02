@@ -23,11 +23,6 @@ class taskController {
     async newTask(req, res) {
         try {
             const newTask = req.body
-            const user = req.user
-
-            if (user?.disabled) {
-                return res.status(403).json({ message: "This account is disabled" })
-            }
 
             if (!newTask.name) {
                 return res.status(400).json({ message: "Failed to add task" })
@@ -38,10 +33,10 @@ class taskController {
                 return res.status(400).json({ message: "Task already exists" })
             }
 
-            await Task.insertOne({ name: newTask.name })
+            await Task.insertOne({ name: newTask.name })  
 
             console.log(`Task added ${newTask.name}`)
-            res.status(200).json(newTask)
+            res.status(200).json(newTask) 
         } catch (e) {
             console.log("Route /server/task don't work")
             res.status(500).json({ message: "Server error", error: e.message })
@@ -52,11 +47,7 @@ class taskController {
         try {
             const oldTaskName = req.params.name
             const updatedTask = req.body
-            const user = req.user
 
-            if (user?.disabled) {
-                return res.status(403).json({ message: "This account is disabled" })
-            }
 
             if (!oldTaskName || !updatedTask) {
                 return res.status(400).json({ message: "Task name and updated data are required" })
@@ -75,11 +66,7 @@ class taskController {
     async deleteTask(req, res) {
         try {
             const taskName = req.params.name
-            const user = req.user
 
-            if (user?.disabled) {
-                return res.status(403).json({ message: "This account is disabled" })
-            }
 
             if (!taskName) {
                 return res.status(400).json({ message: "Task name are required" })

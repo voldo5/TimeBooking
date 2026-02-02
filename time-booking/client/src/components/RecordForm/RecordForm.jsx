@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import CloseButton from "@components/CloseButton/CloseButton";
 import "./RecordForm.css";
 
@@ -21,6 +21,33 @@ function RecordForm({
   });
   const [error, setError] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState({});
+
+  const dropdownRefs = useRef({});
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      Object.keys(dropdownOpen).forEach((fieldName) => {
+        if (
+          dropdownOpen[fieldName] &&
+          dropdownRefs.current[fieldName] &&
+          !dropdownRefs.current[fieldName].contains(event.target)
+        ) {
+          setDropdownOpen((prev) => ({
+            ...prev,
+            [fieldName]: false,
+          }));
+        }
+      });
+    };
+
+    if (Object.values(dropdownOpen).some((isOpen) => isOpen)) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [dropdownOpen]);
 
   function toggleDropdown(name) {
     setDropdownOpen((prev) => ({ ...prev, [name]: !prev[name] }));
@@ -77,7 +104,10 @@ function RecordForm({
         field.name === "type";
 
       return (
-        <div className="selectInputContainer">
+        <div
+          className="selectInputContainer"
+          ref={(element) => (dropdownRefs.current[field.name] = element)}
+        >
           <input
             type="text"
             value={formValues[field.name]}
@@ -124,13 +154,19 @@ function RecordForm({
 
     function validateForm() {
       for (const field of config.fields) {
-        if (field.required && !formValues[field.name]) {
+        if (initialData && field.name === "password") {
+          continue;
+        }
+
+        if (!field.required) {
+          continue;
+        }
+
+        if (!formValues[field.name]) {
           return `${field.label} is required!`;
-        } else if (
-          field.required &&
-          field.type === "number" &&
-          Number(formValues[field.name]) < 0
-        ) {
+        }
+
+        if (field.type === "number" && Number(formValues[field.name]) < 0) {
           return `${field.label} must be more than 0!`;
         }
       }

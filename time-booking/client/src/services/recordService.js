@@ -17,7 +17,9 @@ class RecordService {
             return true
         } catch (e) {
             const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useRecordStore.getState().setRecords([])
             useAlertStore.getState().addAlert("Records not received", errorMessage, "error")
+            useLoadStore.getState().setLoading(false)
             return false
         }
 

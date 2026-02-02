@@ -1,7 +1,7 @@
 import api from "./api"
 
 import { useUserStore } from "@store/store";
-
+import { useAlertStore } from "@/store/modalWindowStore";
 
 class AuthService {
 
@@ -14,14 +14,21 @@ class AuthService {
             if (tokens) {
                 localStorage.setItem('accessToken', tokens.accessToken);
             }
-            return { username: response.data.username, role: response.data.role, id: response.data.id }
+
+            useUserStore.getState().setAuthUser({
+                username: response.data.username,
+                role: response.data.role,
+                id: response.data.id,
+            })
+
+            useAlertStore.getState().addAlert(`Login success`, `Welcome ${response.data.username}`, "success")
+
+            return true
         } catch (e) {
-            if (e.response?.status === 401) {
-                setError("Wrong username or password!!!");
-            } else {
-                console.log({ message: e.message });
-                setError("Network error! Check connection!!!");
-            }
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            setError?.(`${errorMessage}`)
+            useAlertStore.getState().addAlert("Login error", errorMessage, "error")
+            return false
         }
 
     }
@@ -33,30 +40,35 @@ class AuthService {
                 localStorage.removeItem("accessToken")
             }
 
-            return res
+            return true
         } catch (e) {
-            return { message: e.message, res: e.response };
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            useAlertStore.getState().addAlert("Logout error", errorMessage, "error")
+            return false
         }
     }
 
     async checkAuth() {
         try {
-            const res = await api.get('/refresh')
-            const tokens = res?.data?.tokens
+            const response = await api.get('/refresh')
+            const tokens = response?.data?.tokens
 
 
             if (tokens?.accessToken) {
                 localStorage.setItem('accessToken', tokens.accessToken)
                 useUserStore.getState().setAuthUser({
-                    username: res.data.username,
-                    role: res.data.role,
-                    id: res.data.id,
+                    username: response.data.username,
+                    role: response.data.role,
+                    id: response.data.id,
                 })
-                return { success: true, data: res.data }
+                return true
             }
 
         } catch (e) {
-            return { message: e.message, res: e.response, success: false };
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            console.log(errorMessage)
+            // useAlertStore.getState().addAlert("Logout error", errorMessage, "error")
+            return false
         }
     }
 }

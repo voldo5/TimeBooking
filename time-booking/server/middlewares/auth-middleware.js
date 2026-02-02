@@ -18,6 +18,11 @@ module.exports = function (req, res, next) {
         }
 
         req.user = userData
+
+        if (userData?.disabled) {
+            return res.status(403).json({ message: "This account is disabled" })
+        }
+
         next()
 
     } catch (e) {

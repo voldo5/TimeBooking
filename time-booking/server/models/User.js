@@ -7,7 +7,6 @@ const User = new Schema({
     deputyOf: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     projects: [{ type: Schema.Types.ObjectId, ref: 'Project', default: [] }],
     projectAdmin: { type: Schema.Types.ObjectId, ref: 'User', default: null },
-    team: [{ type: Schema.Types.ObjectId, ref: 'User', default: [] }],
     disabled: { type: Boolean, default: false }
 })
 

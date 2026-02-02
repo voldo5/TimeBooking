@@ -34,8 +34,8 @@ function App() {
   useEffect(() => {
     const checkIsAuth = async () => {
       if (localStorage.getItem("accessToken")) {
-        const res = await AuthService.checkAuth();
-        if (res?.success) {
+        const isSuccess = await AuthService.checkAuth();
+        if (isSuccess) {
           setIsLogged(true);
         }
       }
