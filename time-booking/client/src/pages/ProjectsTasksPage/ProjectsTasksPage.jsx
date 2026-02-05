@@ -13,12 +13,14 @@ import ProjectService from "@services/projectService";
 import TaskService from "@services/taskService";
 import RecordService from "@/services/recordService";
 import TopRightControls from "@components/TopRightControls/TopRightControls";
+import FilterPanel from "@components/FilterPanel/FilterPanel";
 
 import "./ProjectsTasksPage.css";
 
 function ProjectsTasks({ logOut }) {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
+  const [filters, setFilters] = useState({});
 
   const openConfirm = useConfirmStore((state) => state.open);
 
@@ -32,7 +34,7 @@ function ProjectsTasks({ logOut }) {
     () =>
       users
         .filter((user) => user.role === "ProjectAdmin")
-        .map((user) => user.username), 
+        .map((user) => user.username),
     [users],
   );
 
@@ -46,14 +48,32 @@ function ProjectsTasks({ logOut }) {
   );
 
   const formConfig = useMemo(
-    () => getProjectsTasksFormConfig(["", ...projectAdmins]), 
+    () => getProjectsTasksFormConfig(["", ...projectAdmins]),
     [projectAdmins],
+  );
+
+  const formattedConfig = useMemo(
+    () =>
+      formConfig.fields.map((field) => {
+        if (field.name === "projectAdmin") {
+          return {
+            ...field,
+            options: field.options.slice(1),
+          };
+        }
+        return field;
+      }),
+    [formConfig.fields],
   );
 
   const projectsColumns = useMemo(
     () => [
       { accessorKey: "name", header: "Project" },
-      { accessorKey: "projectAdmin", header: "Project Admin" },
+      {
+        accessorKey: "projectAdmin",
+        header: "Project Admin",
+        filterFn: "equals",
+      },
       {
         id: "command",
         header: "Command",
@@ -171,9 +191,18 @@ function ProjectsTasks({ logOut }) {
       {/* <h1>Projects / Tasks</h1> */}
       <h1>Projects</h1>
 
+      <FilterPanel
+        config={{ ...formConfig, fields: formattedConfig }}
+        setFilters={setFilters}
+        filters={filters}
+      />
       <div className="tablesRow">
         <div className="tableBlock">
-          <Table data={projectsWithNames} columns={projectsColumns} />
+          <Table
+            data={projectsWithNames}
+            columns={projectsColumns}
+            filters={filters}
+          />
         </div>
 
         {/* <div className="tableBlock">

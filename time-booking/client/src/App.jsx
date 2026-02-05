@@ -61,7 +61,6 @@ function App() {
 
   async function logOut() {
     const res = await AuthService.logOutUser();
-    console.log(res);
 
     if (res) {
       setIsLogged(!isLogged);

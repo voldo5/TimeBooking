@@ -1,7 +1,12 @@
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import pages from "@config/pages";
+import UserService from "@services/userService";
 import { useUserStore, useUIStore } from "@store/store";
+import { getAuthUserConfig } from "@config/formConfigs";
 import BurgerIcon from "@/assets/BurgerIcon";
+import SettingsIcon from "@/assets/SettingsIcon";
+import RecordForm from "@components/RecordForm/RecordForm";
 import "./SideBar.css";
 
 function hasPageAccess(pagePermission, authUserRole) {
@@ -24,10 +29,17 @@ function hasPageAccess(pagePermission, authUserRole) {
 }
 
 function SideBar() {
+  const [creatorOpen, setCreatorOpen] = useState(false);
   const authUser = useUserStore((state) => state.authUser);
   const sidebarOpen = useUIStore((state) => state.sidebarOpen);
   const setSidebarStatus = useUIStore((state) => state.setSidebarStatus);
   const toggleSidebarStatus = useUIStore((state) => state.toggleSidebarStatus);
+
+  const userFormConfig = getAuthUserConfig();
+
+  async function updateRecord(updatedRecord, setError) {
+    await UserService.editProfile(updatedRecord, setError);
+  }
 
   return (
     <>
@@ -37,7 +49,15 @@ function SideBar() {
       />
 
       <nav className={`sideBarConatiner ${sidebarOpen ? "open" : ""}`}>
-        <h2>Time Booking</h2>
+        <div className="headerTitleSection">
+          <h2>Time Booking</h2>
+          <button onClick={() => setCreatorOpen(true)}>
+            <SettingsIcon
+              className="settingsIcon"
+              size={30}
+            />
+          </button>
+        </div>
 
         <button
           className="burgerButton"
@@ -66,6 +86,17 @@ function SideBar() {
             ))}
         </ul>
       </nav>
+
+      {creatorOpen && (
+        <RecordForm
+          user={authUser}
+          setIsOpen={setCreatorOpen}
+          initialData={authUser}
+          onClose={() => setCreatorOpen(false)}
+          onUpdate={updateRecord}
+          config={userFormConfig}
+        />
+      )}
     </>
   );
 }

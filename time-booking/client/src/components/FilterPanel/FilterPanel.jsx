@@ -1,100 +1,98 @@
-import { useProjectStore, useTaskStore } from "@store/store";
 import "./FilterPanel.css";
 
-function FilterPanel({ filters, setFilters, user }) {
-  const projectNames = useProjectStore((state) => state.projects).map(
-    (project) => project.name,
-  );
-  const taskNames = useTaskStore((state) => state.tasks);
+function FilterPanel({ config, setFilters, filters }) {
+  const handleChange = (fieldName, value) => {
+    setFilters((prev) => {
+      const updatedFilters = { ...prev, [fieldName]: value };
+      if (value === "") {
+        delete updatedFilters[fieldName];
+      }
+      return updatedFilters;
+    });
+  };
+
+  const renderFilter = (field) => {
+    const value = filters[field.name] || "";
+    const commonProps = {
+      value,
+      onChange: (e) => handleChange(field.name, e.target.value),
+      style: { color: value ? "black" : "rgba(0, 0, 0, 0.6)" },
+    };
+
+    switch (field.type) {
+      case "date": {
+        return (
+          <div className="dateRange" key={field.name}>
+            <input
+              type="date"
+              {...commonProps}
+              placeholder="From"
+              name={`from${field.label}`}
+              value={filters[`from${field.label}`] || ""}
+              onChange={(e) =>
+                handleChange(`from${field.label}`, e.target.value)
+              }
+            />
+            <input
+              type="date"
+              {...commonProps}
+              placeholder="To"
+              name={`to${field.label}`}
+              value={filters[`to${field.label}`] || ""}
+              onChange={(e) => handleChange(`to${field.label}`, e.target.value)}
+            />
+          </div>
+        );
+      }
+      case "select": {
+        const placeholder = `All ${field.label}s`;
+        return (
+          <select {...commonProps} key={field.name}>
+            <option value="">{placeholder}</option>
+            {field.options.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        );
+      }
+      case "text": {
+        return (
+          <input
+            type="text"
+            {...commonProps}
+            key={field.name}
+            placeholder={field.label}
+          />
+        );
+      }
+      default:
+        return null;
+    }
+  };
+
+  const resetFilters = () => {
+    setFilters({});
+  };
 
   return (
     <div className="filterPanel">
-      <input
-        type="date"
-        value={filters.fromDate || ""}
-        onChange={(e) =>
-          setFilters((filters) => ({ ...filters, fromDate: e.target.value }))
-        }
-        style={{ color: filters.date ? "black" : "rgba(0, 0, 0, 0.6)" }}
-      />
-      <input
-        type="date"
-        value={filters.toDate || ""}
-        onChange={(e) =>
-          setFilters((filters) => ({ ...filters, toDate: e.target.value }))
-        }
-        style={{ color: filters.date ? "black" : "rgba(0, 0, 0, 0.6)" }}
-      />
-      <select
-        value={filters.project || ""}
-        onChange={(e) =>
-          setFilters((filters) => ({ ...filters, project: e.target.value }))
-        }
-        style={{ color: filters.project ? "black" : "rgba(0, 0, 0, 0.6)" }}
-      >
-        <option value="">All Projects</option>
-        {projectNames.map((project) => (
-          <option value={project} key={project}>
-            {project}
-          </option>
-        ))}
-      </select>
+      {config.fields
+        .filter((field) => field?.filter)
+        .map((field) => renderFilter(field))}
 
-      <select
-        value={filters.task || ""}
-        onChange={(e) =>
-          setFilters((filters) => ({ ...filters, task: e.target.value }))
-        }
-        style={{ color: filters.task ? "black" : "rgba(0, 0, 0, 0.6)" }}
-      >
-        <option value="">All Tasks</option>
-        {taskNames.map((task) => (
-          <option value={task} key={task}>
-            {task}
-          </option>
-        ))}
-      </select>
+      {config.page === "Main" && (
+        <input
+          type="text"
+          placeholder="Created By"
+          value={filters.createdBy || ""}
+          onChange={(e) => handleChange("createdBy", e.target.value)}
+          style={{ color: filters.createdBy ? "black" : "rgba(0, 0, 0, 0.6)" }}
+        />
+      )}
 
-      <input
-        type="text"
-        placeholder="Created By"
-        value={filters.createdBy || ""}
-        onChange={(e) => {
-          setFilters((filters) => ({ ...filters, createdBy: e.target.value }));
-        }}
-        style={{ color: filters.createdBy ? "black" : "rgba(0, 0, 0, 0.6)" }}
-      />
-
-      {/* <input
-        type="number"
-        placeholder="Effort"
-        value={filters.effort || ""}
-        onChange={(e) =>
-          setFilters((filters) => ({ ...filters, effort: e.target.value }))
-        }
-      />
-
-      <input
-        type="text"
-        placeholder="Comment"
-        value={filters.comment || ""}
-        onChange={(e) =>
-          setFilters((filters) => ({ ...filters, comment: e.target.value }))
-        }
-      /> */}
-
-      <span
-        onClick={() =>
-          setFilters(() => ({
-            fromDate: "",
-            toDate: "",
-            project: "",
-            task: "",
-            createdBy: user.role === "User" ? user.username : "",
-          }))
-        }
-        className="resetButton"
-      >
+      <span onClick={resetFilters} className="resetButton">
         X
       </span>
     </div>

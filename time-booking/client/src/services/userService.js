@@ -58,6 +58,25 @@ class UserService {
         }
     }
 
+    async editProfile(updatedRecord, setError) {
+        try {
+            const response = await api.put(`/user/profile`, updatedRecord)
+            if (!response.data) {
+                console.log({ message: "Error in route put/user" })
+                return false
+            }
+            useUserStore.getState().updateUser(response.data)
+            useUserStore.getState().setAuthUser({ id: response.data.id, username: response.data.username, role: response.data.role, })
+            useAlertStore.getState().addAlert(`Changes saved`, ``, "success")
+            return true
+        } catch (e) {
+            const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
+            setError("User not updated");
+            useAlertStore.getState().addAlert("Failed to save changes", errorMessage, "error")
+            return false
+        }
+    }
+
 
     async deleteExistingUser(deletedRecord) {
         try {

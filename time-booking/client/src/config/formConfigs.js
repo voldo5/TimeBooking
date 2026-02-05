@@ -8,6 +8,7 @@ export const getRecordFormConfig = (projects, tasks, defaultDate = getTodayDateS
                 label: "Date",
                 type: "date",
                 required: true,
+                filter: true,
                 defaultValue: defaultDate,
             },
             {
@@ -16,6 +17,7 @@ export const getRecordFormConfig = (projects, tasks, defaultDate = getTodayDateS
                 type: "select",
                 options: projects || [],
                 required: true,
+                filter: true,
                 defaultValue: projects[0] || "",
             },
             {
@@ -24,6 +26,7 @@ export const getRecordFormConfig = (projects, tasks, defaultDate = getTodayDateS
                 type: "select",
                 options: tasks || [],
                 required: true,
+                filter: true,
                 defaultValue: tasks[0] || "",
             },
             {
@@ -59,6 +62,7 @@ export const getUserFormConfig = (roles, projectAdmins) => {
                 label: "Username",
                 type: "text",
                 required: true,
+                filter: true,
                 defaultValue: "",
             },
             {
@@ -74,6 +78,7 @@ export const getUserFormConfig = (roles, projectAdmins) => {
                 type: "select",
                 options: roles || [],
                 required: true,
+                filter: true,
                 defaultValue: "Admin",
             },
             {
@@ -85,9 +90,10 @@ export const getUserFormConfig = (roles, projectAdmins) => {
             },
             {
                 name: "projectAdmin",
-                label: "ProjectAdmin",
+                label: "Project Admin",
                 type: "select",
                 options: projectAdmins || [],
+                filter: true,
                 defaultValue: "",
             },
             {
@@ -121,13 +127,15 @@ export const getProjectsTasksFormConfig = (projectAdmins) => {
                 label: "Name",
                 type: "text",
                 required: true,
+                filter: true,
                 defaultValue: "",
             },
             {
                 name: "projectAdmin",
-                label: "ProjectAdmin",
+                label: "Project Admin",
                 type: "select",
                 options: projectAdmins || [],
+                filter: true,
                 defaultValue: "",
             },
             {
@@ -142,5 +150,29 @@ export const getProjectsTasksFormConfig = (projectAdmins) => {
             edit: "Edit Project/Task",
         },
         page: "Projects/Tasks",
+    }
+}
+
+
+export const getAuthUserConfig = () => {
+    return {
+        fields: [
+            {
+                name: "username",
+                label: "Username",
+                type: "text",
+                defaultValue: "",
+            },
+            {
+                name: "password",
+                label: "Password",
+                type: "text",
+                defaultValue: "",
+            }
+        ],
+        title: {
+            edit: "Settings",
+        },
+        page: "Sidebar",
     }
 }

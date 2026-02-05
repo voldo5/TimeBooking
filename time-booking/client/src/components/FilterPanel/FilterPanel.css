@@ -1,7 +1,7 @@
 .filterPanel {
   margin-top: 30px;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr 1fr 0.1fr;
+  grid-template-columns: 1fr 1fr 1fr 1fr  0.1fr;
   align-items: center;
   gap: 10px;
 }
@@ -65,9 +65,16 @@
   color: black;
 }
 
+.dateRange {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: inherit;
+}
+
 @media (max-width: 1024px) {
   .filterPanel {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
   }
 
   .filterPanel input,

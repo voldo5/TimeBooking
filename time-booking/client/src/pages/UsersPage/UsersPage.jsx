@@ -5,11 +5,14 @@ import { useMemo, useState } from "react";
 import UserService from "@services/userService";
 import { useUserStore, useRoleStore } from "@store/store";
 import TopRightControls from "@components/TopRightControls/TopRightControls";
+import FilterPanel from "@components/FilterPanel/FilterPanel";
 import "./UsersPage.css";
 
 function UsersPage({ logOut }) {
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
+  const [filters, setFilters] = useState({});
+
   const users = useUserStore((state) => state.users);
   const roles = useRoleStore((state) => state.roles);
   const authUser = useUserStore((state) => state.authUser);
@@ -24,6 +27,7 @@ function UsersPage({ logOut }) {
 
         return {
           ...user,
+          role: user.role,
           displayedRole,
         };
       }),
@@ -43,6 +47,20 @@ function UsersPage({ logOut }) {
     [roles, projectAdmins],
   );
 
+  const formattedConfig = useMemo(
+    () =>
+      userFormConfig.fields.map((field) => {
+        if (field.name === "projectAdmin") {
+          return {
+            ...field,
+            options: field.options.slice(1),
+          };
+        }
+        return field;
+      }),
+    [userFormConfig.fields],
+  );
+
   const columns = useMemo(
     () => [
       {
@@ -50,12 +68,15 @@ function UsersPage({ logOut }) {
         header: "Username",
       },
       {
-        accessorKey: "displayedRole",
+        accessorKey: "role",
         header: "Role",
+        filterFn: "equals",
+        cell: ({ row }) => row.original.displayedRole,
       },
       {
         accessorKey: "projectAdmin",
-        header: "ProjectAdmin",
+        header: "Project Admin",
+        filterFn: "equals",
       },
       {
         id: "command",
@@ -111,7 +132,12 @@ function UsersPage({ logOut }) {
   return (
     <div className="userContainer">
       <h1> Users Page</h1>
-      <Table data={formattedUsers} columns={columns} />
+      <FilterPanel
+        config={{ ...userFormConfig, fields: formattedConfig }}
+        setFilters={setFilters}
+        filters={filters}
+      />
+      <Table data={formattedUsers} columns={columns} filters={filters} />
 
       <TopRightControls onCreate={openCreator} logOut={logOut} />
 

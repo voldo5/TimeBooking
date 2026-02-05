@@ -63,10 +63,12 @@ function MainPage({ isLoading, logOut }) {
       {
         accessorKey: "project",
         header: "Project",
+        filterFn: "equals",
       },
       {
         accessorKey: "task",
         header: "Task",
+        filterFn: "equals",
       },
       {
         accessorKey: "effort",
@@ -158,7 +160,11 @@ function MainPage({ isLoading, logOut }) {
   return (
     <div className="mainContainer">
       <h1>Main Page</h1>
-      <FilterPanel filters={filters} setFilters={setFilters} user={authUser} />
+      <FilterPanel
+        config={recordFormConfig}
+        setFilters={setFilters}
+        filters={filters}
+      />
       {isLoading ? (
         <Loader />
       ) : (

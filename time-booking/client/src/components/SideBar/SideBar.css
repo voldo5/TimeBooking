@@ -16,6 +16,32 @@
   color: #1c63a2;
 }
 
+.sideBarConatiner .headerTitleSection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.sideBarConatiner .headerTitleSection button {
+  border: none;
+  background: none;
+  line-height: 0;
+}
+
+.sideBarConatiner .settingsIcon {
+  cursor: pointer;
+  fill: none;
+  flex-shrink: 0;
+  stroke: #1c63a2;
+  stroke-width: 5;
+  transition: 0.3s;
+}
+
+.sideBarConatiner .settingsIcon:hover {
+  stroke: #ec6605;
+}
+
 .sideBarConatiner ul {
   display: flex;
   flex-direction: column;

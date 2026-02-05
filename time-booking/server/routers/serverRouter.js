@@ -17,6 +17,7 @@ serverRouter.get('/refresh', authController.refresh)
 serverRouter.get('/roles', authMiddleware, userController.getRoles)
 serverRouter.get('/users', authMiddleware, userController.getUsers)
 serverRouter.post('/user', authMiddleware, userController.newUser)
+serverRouter.put('/user/profile', authMiddleware, userController.profile)
 serverRouter.put('/user/:id', authMiddleware, userController.editUser)
 serverRouter.delete('/user/:id', authMiddleware, userController.deleteUser)
 
@@ -32,9 +33,9 @@ serverRouter.put('/project/:id', authMiddleware, projectController.editProject)
 serverRouter.delete('/project/:id', authMiddleware, projectController.deleteProject)
 
 serverRouter.get('/tasks', authMiddleware, taskController.getTasks)
-serverRouter.post('/task', authMiddleware, taskController.newTask)
-serverRouter.put('/task/:name', authMiddleware, taskController.editTask)
-serverRouter.delete('/task/:name', authMiddleware, taskController.deleteTask)
+serverRouter.post('/task', authMiddleware, taskController.newTask) 
+serverRouter.put('/task/:name', authMiddleware, taskController.editTask) 
+serverRouter.delete('/task/:name', authMiddleware, taskController.deleteTask)  
 
 
 module.exports = serverRouter

@@ -5,7 +5,7 @@ import { useConfirmStore, useAlertStore } from "@/store/modalWindowStore";
 import { useMemo, useRef } from "react";
 import "./CsvGenerator.css";
 
-function CsvGenerator({ size = 30, position = "static", filters }) {
+function CsvGenerator({ size = 27, position = "static", filters }) {
   const data = useRecordStore((state) => state.records);
   const openConfirm = useConfirmStore((state) => state.open);
   const addAlert = useAlertStore((state) => state.addAlert);

@@ -280,6 +280,54 @@ class userController {
         }
     }
 
+
+    async profile(req, res) {
+        try {
+            const { id, username, password } = req.body;
+
+            if (!id) {
+                return res.status(400).json({ message: "User ID is required" });
+            }
+
+            const updateData = {};
+
+
+            if (username) {
+                const existingUser = await User.findOne({ username, _id: { $ne: id } });
+                if (existingUser) {
+                    return res.status(400).json({ message: "Username already exists" });
+                }
+                updateData.username = username;
+            }
+
+            if (password && password.trim() !== "") {
+                const bcrypt = require("bcryptjs");
+                updateData.password = bcrypt.hashSync(password, 7);
+            }
+
+            const updatedUser = await User.findByIdAndUpdate(id, updateData, { new: true }).populate("role deputyOf projectAdmin", "-password").select("-password");
+
+            if (!updatedUser) {
+                return res.status(404).json({ message: "User not found" });
+            }
+
+            console.log(`User ${updatedUser.username} updated`)
+            res.status(200).json({
+                id: updatedUser.id,
+                username: updatedUser.username,
+                role: updatedUser.role.value,
+                deputyOf: updatedUser.deputyOf?.username || null,
+                projects: updatedUser.projects || [],
+                projectAdmin: updatedUser.projectAdmin?.username || null,
+                disabled: updatedUser.disabled || false
+            })
+
+        } catch (e) {
+            console.log("Route /server/user/profile don't work");
+            res.status(400).json({ message: "Server error", error: e.message });
+        }
+    }
+
     async deleteUser(req, res) {
         try {
             const id = req.params.id

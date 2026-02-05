@@ -66,87 +66,91 @@ function RecordForm({
   }
 
   function renderField(field) {
-    if (
-      field.type === "date" ||
-      field.type === "number" ||
-      field.type === "text"
-    ) {
-      return (
-        <input
-          type={field.type}
-          value={formValues[field.name]}
-          onChange={(e) => handleChange(field.name, e.target.value)}
-        />
-      );
-    } else if (field.type === "checkbox") {
-      const isChecked = formValues[field.name] || false;
-      return (
-        <label className="checkbox">
+    switch (field.type) {
+      case "date":
+      case "number":
+      case "text": {
+        return (
           <input
             type={field.type}
-            checked={isChecked}
-            onChange={(e) => handleChange(field.name, e.target.checked)}
-          />
-          <span className="checkbox-mark"></span>
-        </label>
-      );
-    } else if (field.type === "select") {
-      const disableInputForPage =
-        config?.page === "Users" ||
-        config?.page === "Projects/Tasks" ||
-        (user.role === "User" &&
-          config?.page === "Main" &&
-          field?.name === "project");
-
-      const disableButton =
-        initialData &&
-        config?.page === "Projects/Tasks" &&
-        field.name === "type";
-
-      return (
-        <div
-          className="selectInputContainer"
-          ref={(element) => (dropdownRefs.current[field.name] = element)}
-        >
-          <input
-            type="text"
             value={formValues[field.name]}
             onChange={(e) => handleChange(field.name, e.target.value)}
-            disabled={disableInputForPage}
           />
-          <button
-            type="button"
-            className="selectToggleButton"
-            onClick={() => toggleDropdown(field.name)}
-            disabled={disableButton}
+        );
+      }
+      case "checkbox": {
+        const isChecked = formValues[field.name] || false;
+        return (
+          <label className="checkbox">
+            <input
+              type={field.type}
+              checked={isChecked}
+              onChange={(e) => handleChange(field.name, e.target.checked)}
+            />
+            <span className="checkbox-mark"></span>
+          </label>
+        );
+      }
+      case "select": {
+        const disableInputForPage =
+          config?.page === "Users" ||
+          config?.page === "Projects/Tasks" ||
+          (user.role === "User" &&
+            config?.page === "Main" &&
+            field?.name === "project");
+
+        const disableButton =
+          initialData &&
+          config?.page === "Projects/Tasks" &&
+          field.name === "type";
+
+        return (
+          <div
+            className="selectInputContainer"
+            ref={(element) => (dropdownRefs.current[field.name] = element)}
           >
-            ▾
-          </button>
+            <input
+              type="text"
+              value={formValues[field.name]}
+              onChange={(e) => handleChange(field.name, e.target.value)}
+              disabled={disableInputForPage}
+            />
+            <button
+              type="button"
+              className="selectToggleButton"
+              onClick={() => toggleDropdown(field.name)}
+              disabled={disableButton}
+            >
+              ▾
+            </button>
 
-          {dropdownOpen[field.name] && (
-            <ul className="selectDropdown">
-              {field.options.map((option, index) => (
-                <li
-                  key={index}
-                  onClick={() => selectOption(field.name, option)}
-                >
-                  {option}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      );
-    } else if (field.type === "textarea") {
-      return (
-        <textarea
-          value={formValues[field.name]}
-          onChange={(e) => handleChange(field.name, e.target.value)}
-        />
-      );
+            {dropdownOpen[field.name] && (
+              <ul className="selectDropdown">
+                {field.options.map((option, index) => (
+                  <li
+                    key={index}
+                    onClick={() => selectOption(field.name, option)}
+                  >
+                    {option}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      }
+      case "textarea": {
+        return (
+          <textarea
+            value={formValues[field.name]}
+            onChange={(e) => handleChange(field.name, e.target.value)}
+          />
+        );
+      }
+
+      default:
+        return null;
     }
-
-    return null;
   }
 
   function handleSubmit(e) {
@@ -180,6 +184,7 @@ function RecordForm({
     }
 
     let record;
+
     if (config.page === "Main") {
       record = {
         id: initialData?.id || "",
@@ -196,6 +201,10 @@ function RecordForm({
         _id: initialData?._id || "",
         ...formValues,
       };
+    } else if (config.page === "Sidebar") {
+      record = { id: user?.id || "", ...formValues };
+    } else {
+      record = { ...formValues };
     }
 
     if (initialData) {
@@ -211,7 +220,7 @@ function RecordForm({
   return (
     <div className="recordFormPage">
       <div className="recordFormContainer">
-        <h2>{initialData ? config.title.edit : config.title.create}</h2>
+        <h2>{initialData ? config?.title?.edit : config?.title?.create}</h2>
 
         <form onSubmit={handleSubmit}>
           {config.fields.map((field) => {
