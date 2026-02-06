@@ -2,7 +2,8 @@ import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import pages from "@config/pages";
 import UserService from "@services/userService";
-import { useUserStore, useUIStore } from "@store/store";
+import { useUserStore } from "@/store/dataStore";
+import { useUIStore } from "@/store/uiStore";
 import { getAuthUserConfig } from "@config/formConfigs";
 import BurgerIcon from "@/assets/BurgerIcon";
 import SettingsIcon from "@/assets/SettingsIcon";
@@ -52,10 +53,7 @@ function SideBar() {
         <div className="headerTitleSection">
           <h2>Time Booking</h2>
           <button onClick={() => setCreatorOpen(true)}>
-            <SettingsIcon
-              className="settingsIcon"
-              size={30}
-            />
+            <SettingsIcon className="settingsIcon" size={25} />
           </button>
         </div>
 

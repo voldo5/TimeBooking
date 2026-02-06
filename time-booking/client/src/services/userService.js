@@ -1,6 +1,6 @@
 import api from "./api"
 
-import { useUserStore } from "@store/store"
+import { useUserStore } from "@/store/dataStore"
 import { useAlertStore } from "@/store/modalWindowStore";
 
 class UserService {

@@ -1,5 +1,5 @@
 import api from './api'
-import { useTaskStore } from '@store/store'
+import { useTaskStore } from '@/store/dataStore'
 import { useAlertStore } from "@/store/modalWindowStore";
 
 class TaskService {
@@ -26,7 +26,7 @@ class TaskService {
             if (!response.data) {
                 console.log({ message: 'Error in route post/task' })
                 return false
-            } 
+            }
             useTaskStore.getState().addTask(response.data.name)
             useAlertStore.getState().addAlert(`Task added`, `Name: ${response.data.name}.`, "success")
             return true

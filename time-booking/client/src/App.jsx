@@ -20,7 +20,7 @@ import ProjectService from "@services/projectService";
 import TaskService from "@services/taskService";
 import RoleService from "@services/roleService";
 
-import { useLoadStore } from "@store/store";
+import { useLoadStore } from "@store/uiStore";
 
 function PrivateRoute({ isLogged, children }) {
   return isLogged ? children : <Navigate to="/auth" />;

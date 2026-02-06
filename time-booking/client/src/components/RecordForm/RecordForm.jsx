@@ -191,14 +191,9 @@ function RecordForm({
         createdBy: initialData?.createdBy || user.username,
         ...formValues,
       };
-    } else if (config.page === "Users") {
+    } else if (config.page === "Users" || config.page === "Projects/Tasks") {
       record = {
         id: initialData?.id || "",
-        ...formValues,
-      };
-    } else if (config.page === "Projects/Tasks") {
-      record = {
-        _id: initialData?._id || "",
         ...formValues,
       };
     } else if (config.page === "Sidebar") {

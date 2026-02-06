@@ -2,6 +2,8 @@ const Project = require("../models/Project")
 const Record = require("../models/Record")
 const User = require("../models/User")
 
+const { formatProject } = require("../utils/generateRecords")
+
 
 class projectController {
     async getProjects(req, res) {
@@ -37,8 +39,10 @@ class projectController {
                 projects = currentUser?.projectAdmin?.projects || []
             }
 
+            const projectsData = projects.map(project => formatProject(project))
+
             console.log("All projects sent")
-            res.status(200).json(projects)
+            res.status(200).json(projectsData)
         } catch (e) {
             console.log("Route /server/projects don't work")
             res.status(400).json({ message: "Server error", error: e.message })
@@ -87,7 +91,7 @@ class projectController {
             const populatedProject = await Project.findById(project._id).populate("projectAdmin createdBy", "-password").select("-password")
 
             console.log(`Project added ${name}`)
-            res.status(200).json(populatedProject)
+            res.status(200).json(formatProject(populatedProject))
         } catch (e) {
             console.log("Route /server/project don't work")
             res.status(400).json({ message: "Server error", error: e.message })
@@ -174,7 +178,7 @@ class projectController {
             const updatedProject = await Project.findByIdAndUpdate(projectId, updateData, { new: true }).populate("projectAdmin createdBy", "-password").select("-password")
 
             console.log(`Project ${updatedProject.name} updated`)
-            res.status(200).json(updatedProject)
+            res.status(200).json(formatProject(updatedProject))
         } catch (e) {
             console.log("Route /server/project/id don't work")
             res.status(400).json({ message: "Server error", error: e.message })
@@ -231,7 +235,7 @@ class projectController {
             }
 
             console.log(`Project ${project.name} deleted`)
-            res.status(200).json(deleted)
+            res.status(200).json(formatProject(deleted))
         } catch (e) {
             console.log("Route /server/project/id don't work")
             res.status(400).json({ message: "Server error", error: e.message })

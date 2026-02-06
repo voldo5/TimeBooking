@@ -1,5 +1,5 @@
 import api from './api'
-import { useProjectStore } from '@store/store'
+import { useProjectStore } from '@/store/dataStore'
 import { useAlertStore } from "@/store/modalWindowStore";
 
 class ProjectService {
@@ -43,7 +43,7 @@ class ProjectService {
 
     async editProject(updatedProject, setError) {
         try {
-            const response = await api.put(`/project/${updatedProject._id}`, updatedProject)
+            const response = await api.put(`/project/${updatedProject.id}`, updatedProject)
             if (!response.data) {
                 console.log({ message: 'Error in route put/project' })
                 return false
@@ -61,7 +61,7 @@ class ProjectService {
 
     async deleteProject(deletedProject) {
         try {
-            const response = await api.delete(`/project/${deletedProject._id}`)
+            const response = await api.delete(`/project/${deletedProject.id}`)
             if (!response.data) {
                 console.log({ message: 'Error in route delete/project' })
                 return false

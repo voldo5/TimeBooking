@@ -3,6 +3,8 @@ const Role = require("../models/Role")
 const Project = require("../models/Project")
 const bcrypt = require("bcryptjs")
 
+const { formatUser } = require("../utils/generateRecords")
+
 async function checkUserPermissions(req, res, action, userId = null) {
     const user = req.user
 
@@ -84,15 +86,9 @@ class userController {
 
             if (user.role === "Admin") {
                 const users = await User.find().populate("role deputyOf projects projectAdmin", "-password").select("-password")
-                usersData = users.map(user => ({
-                    id: user.id,
-                    username: user.username,
-                    role: user.role.value,
-                    deputyOf: user.deputyOf?.username || null,
-                    projects: user.projects || [],
-                    projectAdmin: user.projectAdmin?.username || null,
-                    disabled: user.disabled || false
-                }))
+                usersData = users.map(user =>
+                    formatUser(user)
+                )
             } else if (user.role === "ProjectAdmin" || user.role === "ProjectAdminDeputy") {
                 let adminId = user.id
 
@@ -107,15 +103,9 @@ class userController {
                     .populate("role deputyOf projects projectAdmin", "-password")
                     .select("-password")
 
-                usersData = teamUsers.map(user => ({
-                    id: user.id,
-                    username: user.username,
-                    role: user.role.value,
-                    deputyOf: user.deputyOf?.username || null,
-                    projects: user.projects || [],
-                    projectAdmin: user.projectAdmin?.username || null,
-                    disabled: user.disabled || false
-                }))
+                usersData = teamUsers.map(user =>
+                    formatUser(user)
+                )
             } else {
                 usersData = []
             }
@@ -174,15 +164,7 @@ class userController {
                 .select("-password")
 
             console.log(`User ${populatedUser.username} added`)
-            res.status(200).json({
-                id: populatedUser.id,
-                username: populatedUser.username,
-                role: populatedUser.role.value,
-                deputyOf: populatedUser.deputyOf?.username || null,
-                projects: populatedUser.projects || [],
-                projectAdmin: populatedUser.projectAdmin?.username || null,
-                disabled: populatedUser.disabled || false
-            })
+            res.status(200).json(formatUser(populatedUser))
         }
         catch (e) {
             console.log("Route /server/user don't work")
@@ -264,15 +246,7 @@ class userController {
                 .select("-password")
 
             console.log(`User ${updatedUser.username} updated`)
-            res.status(200).json({
-                id: updatedUser.id,
-                username: updatedUser.username,
-                role: updatedUser.role.value,
-                deputyOf: updatedUser.deputyOf?.username || null,
-                projects: updatedUser.projects || [],
-                projectAdmin: updatedUser.projectAdmin?.username || null,
-                disabled: updatedUser.disabled || false
-            })
+            res.status(200).json(formatUser(updatedUser))
         }
         catch (e) {
             console.log("Route /server/user/:id don't work", e)
@@ -312,15 +286,7 @@ class userController {
             }
 
             console.log(`User ${updatedUser.username} updated`)
-            res.status(200).json({
-                id: updatedUser.id,
-                username: updatedUser.username,
-                role: updatedUser.role.value,
-                deputyOf: updatedUser.deputyOf?.username || null,
-                projects: updatedUser.projects || [],
-                projectAdmin: updatedUser.projectAdmin?.username || null,
-                disabled: updatedUser.disabled || false
-            })
+            res.status(200).json(formatUser(updatedUser))
 
         } catch (e) {
             console.log("Route /server/user/profile don't work");

@@ -3,17 +3,17 @@ import Table from "@/components/Table/Table";
 import RecordForm from "@components/RecordForm/RecordForm";
 import { getProjectsTasksFormConfig } from "@config/formConfigs";
 import {
-  useProjectStore,
   // useTaskStore,
   useUserStore,
   useRecordStore,
-} from "@store/store";
+} from "@/store/dataStore";
 import { useConfirmStore } from "@/store/modalWindowStore";
 import ProjectService from "@services/projectService";
 import TaskService from "@services/taskService";
 import RecordService from "@/services/recordService";
 import TopRightControls from "@components/TopRightControls/TopRightControls";
 import FilterPanel from "@components/FilterPanel/FilterPanel";
+import useSyncedData from "@hooks/useSyncedData";
 
 import "./ProjectsTasksPage.css";
 
@@ -25,32 +25,18 @@ function ProjectsTasks({ logOut }) {
   const openConfirm = useConfirmStore((state) => state.open);
 
   const data = useRecordStore((state) => state.records);
-  const projects = useProjectStore((state) => state.projects);
+  const syncedProjects = useSyncedData("projects");
   // const tasks = useTaskStore((state) => state.tasks);
   const authUser = useUserStore((state) => state.authUser);
   const users = useUserStore((state) => state.users);
 
-  const projectAdmins = useMemo(
-    () =>
-      users
-        .filter((user) => user.role === "ProjectAdmin")
-        .map((user) => user.username),
-    [users],
-  );
+  const formConfig = useMemo(() => {
+    const projectAdmins = users
+      .filter((user) => user.role === "ProjectAdmin")
+      .map((user) => user.username);
 
-  const projectsWithNames = useMemo(
-    () =>
-      projects.map((project) => ({
-        ...project,
-        projectAdmin: project.projectAdmin?.username || null,
-      })),
-    [projects],
-  );
-
-  const formConfig = useMemo(
-    () => getProjectsTasksFormConfig(["", ...projectAdmins]),
-    [projectAdmins],
-  );
+    return getProjectsTasksFormConfig(["", ...projectAdmins]);
+  }, [users]);
 
   const formattedConfig = useMemo(
     () =>
@@ -63,7 +49,7 @@ function ProjectsTasks({ logOut }) {
         }
         return field;
       }),
-    [formConfig.fields],
+    [formConfig],
   );
 
   const projectsColumns = useMemo(
@@ -199,7 +185,7 @@ function ProjectsTasks({ logOut }) {
       <div className="tablesRow">
         <div className="tableBlock">
           <Table
-            data={projectsWithNames}
+            data={syncedProjects}
             columns={projectsColumns}
             filters={filters}
           />

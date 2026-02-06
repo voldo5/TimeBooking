@@ -8,12 +8,8 @@ import { useMemo, useState } from "react";
 import RecordService from "@services/recordService";
 import ProjectService from "@services/projectService";
 import TaskService from "@services/taskService";
-import {
-  useUserStore,
-  useRecordStore,
-  useProjectStore,
-  useTaskStore,
-} from "@store/store";
+import useSyncedData from "@hooks/useSyncedData";
+import { useUserStore, useProjectStore, useTaskStore } from "@/store/dataStore";
 import "./MainPage.css";
 
 function MainPage({ isLoading, logOut }) {
@@ -22,24 +18,24 @@ function MainPage({ isLoading, logOut }) {
   const [filters, setFilters] = useState({});
 
   const authUser = useUserStore((state) => state.authUser);
-  const records = useRecordStore((state) => state.records);
+  const syncedRecords = useSyncedData("records");
 
   const tasks = useTaskStore((state) => state.tasks);
-
   const projects = useProjectStore((state) => state.projects);
 
-  const enabledProjectNames = useMemo(
-    () =>
-      projects
-        .filter((project) => !project.disabled)
-        .map((project) => project.name),
-    [projects],
-  );
+  const enabledRecordFormConfig = useMemo(() => {
+    const enabledProjectNames = projects
+      .filter((project) => !project.disabled)
+      .map((project) => project.name);
 
-  const recordFormConfig = useMemo(
-    () => getRecordFormConfig(enabledProjectNames, tasks),
-    [enabledProjectNames, tasks],
-  );
+    return getRecordFormConfig(enabledProjectNames, tasks);
+  }, [projects, tasks]);
+
+  const allRecordFormConfig = useMemo(() => {
+    const allProjectNames = projects.map((project) => project.name);
+
+    return getRecordFormConfig(allProjectNames, tasks);
+  }, [projects, tasks]);
 
   const columns = useMemo(
     () => [
@@ -161,14 +157,14 @@ function MainPage({ isLoading, logOut }) {
     <div className="mainContainer">
       <h1>Main Page</h1>
       <FilterPanel
-        config={recordFormConfig}
+        config={allRecordFormConfig}
         setFilters={setFilters}
         filters={filters}
       />
       {isLoading ? (
         <Loader />
       ) : (
-        <Table data={records} columns={columns} filters={filters} />
+        <Table data={syncedRecords} columns={columns} filters={filters} />
       )}
       <TopRightControls
         onCreate={openCreator}
@@ -184,7 +180,7 @@ function MainPage({ isLoading, logOut }) {
           onClose={closeCreator}
           onAdd={addRecord}
           onUpdate={updateRecord}
-          config={recordFormConfig}
+          config={enabledRecordFormConfig}
         />
       )}
     </div>

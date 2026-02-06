@@ -1,6 +1,6 @@
 import FileIcon from "@/assets/FileIcon";
 import { CSVLink } from "react-csv";
-import { useRecordStore } from "@store/store";
+import { useRecordStore } from "@/store/dataStore";
 import { useConfirmStore, useAlertStore } from "@/store/modalWindowStore";
 import { useMemo, useRef } from "react";
 import "./CsvGenerator.css";
@@ -26,7 +26,7 @@ function CsvGenerator({ size = 27, position = "static", filters }) {
         } catch (e) {
           addAlert("Failed to download CSV file", e.message, "error");
         }
-      }
+      },
     );
   }
 

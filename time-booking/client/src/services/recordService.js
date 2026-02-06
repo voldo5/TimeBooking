@@ -1,7 +1,8 @@
 import api from "./api"
 
-import { useRecordStore, useLoadStore } from "@store/store";
+import { useRecordStore } from "@/store/dataStore";
 import { useAlertStore } from "@/store/modalWindowStore";
+import { useLoadStore } from "@/store/uiStore";
 
 class RecordService {
     async getRecords() {
@@ -33,7 +34,7 @@ class RecordService {
                 return false
             }
             useRecordStore.getState().addRecord(response.data)
-            useAlertStore.getState().addAlert(`Record added`, `CreatedBy: ${response.data.createdBy}; Comment: ${response.data.comment}`, "success")
+            useAlertStore.getState().addAlert(`Record added`, `CreatedBy: ${response.data.createdBy}; Project: ${response.data.project}`, "success")
             return true
         } catch (e) {
             const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
@@ -51,7 +52,7 @@ class RecordService {
                 return false
             }
             useRecordStore.getState().updateRecord(response.data)
-            useAlertStore.getState().addAlert(`Record updated`, `CreatedBy: ${response.data.createdBy}; Comment: ${response.data.comment}`, "success")
+            useAlertStore.getState().addAlert(`Record updated`, `CreatedBy: ${response.data.createdBy}; Project: ${response.data.project}`, "success")
             return true
         } catch (e) {
             const errorMessage = e.response?.data?.message || e.message || 'Unknown error';
@@ -70,7 +71,7 @@ class RecordService {
                 return false
             }
             useRecordStore.getState().deleteRecord(response.data)
-            useAlertStore.getState().addAlert(`Record deleted`, `CreatedBy: ${response.data.createdBy}; Comment: ${response.data.comment}`, "success")
+            useAlertStore.getState().addAlert(`Record deleted`, `CreatedBy: ${response.data.createdBy}; Project: ${response.data.project}`, "success")
             return true
         } catch (e) {
             const errorMessage = e.response?.data?.message || e.message || 'Unknown error';

@@ -12,7 +12,7 @@ import {
   useRecordStore,
   useProjectStore,
   useTaskStore,
-} from "@store/store";
+} from "@/store/dataStore";
 import TopRightControls from "@components/TopRightControls/TopRightControls";
 import "./DatePage.css";
 

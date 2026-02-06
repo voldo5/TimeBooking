@@ -41,10 +41,45 @@ function formatRecord(record) {
         effort: record.effort,
         comment,
         createdBy: record.createdBy.username,
+        projectId: record.project._id,
+        createdById: record.createdBy._id,
+    }
+}
+
+function formatProject(project) {
+    return {
+        id: project._id,
+        name: project.name,
+        disabled: project.disabled,
+
+        createdBy: project.createdBy?.username,
+        createdById: project.createdBy?._id,
+
+        projectAdmin: project.projectAdmin?.username || null,
+        projectAdminId: project.projectAdmin?._id || null,
+    }
+}
+
+
+function formatUser(user) {
+    return {
+        id: user.id,
+        username: user.username,
+        role: user.role?.value || null,
+        projects: user.projects || [],
+        disabled: user.disabled || false,
+
+        deputyOf: user.deputyOf?.username || null,
+        deputyOfId: user.deputyOf?._id || null,
+
+        projectAdmin: user.projectAdmin?.username || null,
+        projectAdminId: user.projectAdmin?._id || null,
     }
 }
 
 module.exports = {
     generateRecords,
     formatRecord,
+    formatUser,
+    formatProject,
 }

@@ -1,5 +1,5 @@
 import api from './api'
-import { useRoleStore } from '@store/store'
+import { useRoleStore } from '@/store/dataStore'
 import { useAlertStore } from "@/store/modalWindowStore";
 
 class RoleService {

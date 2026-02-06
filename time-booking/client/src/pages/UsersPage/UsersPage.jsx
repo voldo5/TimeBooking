@@ -3,9 +3,10 @@ import Table from "@/components/Table/Table";
 import { getUserFormConfig } from "@config/formConfigs";
 import { useMemo, useState } from "react";
 import UserService from "@services/userService";
-import { useUserStore, useRoleStore } from "@store/store";
+import { useUserStore, useRoleStore } from "@/store/dataStore";
 import TopRightControls from "@components/TopRightControls/TopRightControls";
 import FilterPanel from "@components/FilterPanel/FilterPanel";
+import useSyncedData from "@hooks/useSyncedData";
 import "./UsersPage.css";
 
 function UsersPage({ logOut }) {
@@ -13,13 +14,13 @@ function UsersPage({ logOut }) {
   const [editingRecord, setEditingRecord] = useState(null);
   const [filters, setFilters] = useState({});
 
-  const users = useUserStore((state) => state.users);
+  const syncedUsers = useSyncedData("users");
   const roles = useRoleStore((state) => state.roles);
   const authUser = useUserStore((state) => state.authUser);
 
   const formattedUsers = useMemo(
     () =>
-      users.map((user) => {
+      syncedUsers.map((user) => {
         const displayedRole =
           user.role === "ProjectAdminDeputy" && user.deputyOf
             ? `Deputy of ${user.deputyOf}`
@@ -31,15 +32,15 @@ function UsersPage({ logOut }) {
           displayedRole,
         };
       }),
-    [users],
+    [syncedUsers],
   );
 
   const projectAdmins = useMemo(
     () =>
-      users
+      syncedUsers
         .filter((user) => user.role === "ProjectAdmin")
         .map((user) => user.username),
-    [users],
+    [syncedUsers],
   );
 
   const userFormConfig = useMemo(
@@ -150,7 +151,7 @@ function UsersPage({ logOut }) {
           onAdd={addRecord}
           onUpdate={updateRecord}
           config={userFormConfig}
-          users={users}
+          users={syncedUsers}
         />
       )}
     </div>
