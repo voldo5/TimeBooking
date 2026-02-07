@@ -54,8 +54,21 @@ function RecordForm({
   }
 
   function selectOption(fieldName, value) {
-    handleChange(fieldName, value);
-    setDropdownOpen((prev) => ({ ...prev, [fieldName]: false }));
+    const currentValue = formValues[fieldName] || [];
+    const isArray = Array.isArray(currentValue);
+
+    if (isArray) {
+      const newValue = currentValue.includes(value)
+        ? currentValue.filter((item) => item !== value)
+        : [...currentValue, value];
+      handleChange(fieldName, newValue);
+    } else {
+      handleChange(fieldName, value);
+    }
+
+    if (!Array.isArray(formValues[fieldName])) {
+      setDropdownOpen((prev) => ({ ...prev, [fieldName]: false }));
+    }
   }
 
   function handleChange(fieldName, value) {
@@ -63,6 +76,19 @@ function RecordForm({
       ...prev,
       [fieldName]: value,
     }));
+  }
+
+  function getDisplayValue(fieldName) {
+    const value = formValues[fieldName];
+    if (Array.isArray(value) && value.length > 0) {
+      return value.join(", ");
+    }
+    return "";
+  }
+
+  function isOptionSelected(fieldName, option) {
+    const value = formValues[fieldName];
+    return value.includes(option);
   }
 
   function renderField(field) {
@@ -139,6 +165,46 @@ function RecordForm({
           </div>
         );
       }
+
+      case "multiSelect": {
+        return (
+          <div
+            className="selectInputContainer"
+            ref={(element) => (dropdownRefs.current[field.name] = element)}
+          >
+            <input
+              type="text"
+              value={getDisplayValue(field.name)}
+              readOnly
+              disabled={true}
+            />
+            <button
+              type="button"
+              className="selectToggleButton"
+              onClick={() => toggleDropdown(field.name)}
+            >
+              ▾
+            </button>
+
+            {dropdownOpen[field.name] && (
+              <ul className="selectDropdown">
+                {field.options.map((option, index) => (
+                  <li
+                    key={index}
+                    className={
+                      isOptionSelected(field.name, option) ? "activeOption" : ""
+                    }
+                    onClick={() => selectOption(field.name, option)}
+                  >
+                    {option}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      }
+
       case "textarea": {
         return (
           <textarea
@@ -226,7 +292,7 @@ function RecordForm({
               return null;
             }
             if (
-              field.name === "projectAdmin" &&
+              field.name === "projectAdmins" &&
               formValues.role !== "User" &&
               config.page === "Users"
             ) {

@@ -3,8 +3,6 @@ const Project = require("../models/Project")
 const User = require("../models/User")
 const { formatRecord } = require("../utils/generateRecords")
 
-
-
 class recordController {
     async getRecords(req, res) {
         try {
@@ -45,7 +43,6 @@ class recordController {
             console.log("Route /server/records don't work")
             res.status(400).json({ message: "Server error", error: e.message })
         }
-
     }
 
     async newRecord(req, res) {
@@ -53,15 +50,12 @@ class recordController {
             const user = req.user
             const { date, project, task, effort, comment, createdBy } = req.body
 
-
             if (!date || !project || !task || !effort) {
                 return res.status(400).json({ message: "Date, project, task, and effort are required" })
             }
 
-
             const projectDoc = await Project.findOne({ name: project }).populate("projectAdmin").select("-password")
             const createdByUser = await User.findOne({ username: createdBy })
-
 
             if (projectDoc.disabled) {
                 return res.status(400).json({ message: "Project is disabled" })
@@ -83,8 +77,9 @@ class recordController {
 
                 hasAccess = projectDoc.projectAdmin?._id?.equals(adminId)
             } else {
-                const currentUser = await User.findById(user.id).select("projectAdmin")
-                hasAccess = currentUser.projectAdmin?.equals(projectDoc.projectAdmin?._id)
+                const currentUser = await User.findById(user.id).populate('projectAdmins')
+                const projectAdminId = projectDoc.projectAdmin?._id
+                hasAccess = currentUser.projectAdmins?.some(projectadmin => projectadmin._id.equals(projectAdminId))
             }
 
             if (!hasAccess) {
@@ -120,7 +115,6 @@ class recordController {
                 return res.status(404).json({ message: "Record not found" })
             }
 
-
             const newProjectDoc = await Project.findOne({ name: newProjectName }).populate("projectAdmin").select("-password")
             if (!newProjectDoc) {
                 return res.status(404).json({ message: "Project not found" })
@@ -129,11 +123,9 @@ class recordController {
                 return res.status(400).json({ message: "Project is disabled" })
             }
 
-
             const oldProjectId = record.project?._id
             const newProjectId = newProjectDoc._id
             if (oldProjectId && !oldProjectId.equals(newProjectId)) {
-
                 const oldProjectDoc = await Project.findById(oldProjectId).select("disabled")
                 if (oldProjectDoc?.disabled) {
                     return res.status(400).json({ message: "Old project is disabled, cannot edit record" })
@@ -173,12 +165,10 @@ class recordController {
         }
     }
 
-
     async deleteRecord(req, res) {
         try {
             const user = req.user
             const id = req.params.id
-
 
             if (!id) {
                 return res.status(400).json({ message: `Record id is required` })
@@ -225,12 +215,10 @@ class recordController {
         }
     }
 
-
     async deleteRecords(req, res) {
         try {
             const { project: projectName } = req.body
             const user = req.user
-
 
             if (!projectName) {
                 return res.status(400).json({ message: `Project name is required` })
@@ -276,6 +264,5 @@ class recordController {
         }
     }
 }
-
 
 module.exports = new recordController()

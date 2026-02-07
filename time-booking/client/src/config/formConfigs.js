@@ -89,9 +89,9 @@ export const getUserFormConfig = (roles, projectAdmins) => {
                 defaultValue: "",
             },
             {
-                name: "projectAdmin",
-                label: "Project Admin",
-                type: "select",
+                name: "projectAdmins",
+                label: "Project Admins",
+                type: "multiSelect",
                 options: projectAdmins || [],
                 filter: true,
                 defaultValue: "",

@@ -177,6 +177,14 @@
 }
 
 .recordFormContainer .selectDropdown li:hover {
-  background: #0377d4;
+  background-color: #1c63a2;
   color: white;
+}
+
+.recordFormContainer .selectDropdown li.activeOption {
+  background-color: #1c63a2;
+  color: white;
+}
+.recordFormContainer .selectDropdown li.activeOption:hover  {
+  background-color: #1d578b;
 }

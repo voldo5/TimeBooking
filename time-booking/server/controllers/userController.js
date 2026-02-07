@@ -25,7 +25,7 @@ async function checkUserPermissions(req, res, action, userId = null) {
         }
 
         if (user.role === "ProjectAdmin" || user.role === "ProjectAdminDeputy") {
-            const targetUser = await User.findById(userId).populate("role").select("-password")
+            const targetUser = await User.findById(userId).populate("role projectAdmins", "value").select("-password")
             if (!targetUser) {
                 return res.status(404).json({ message: "User not found" })
             }
@@ -42,12 +42,12 @@ async function checkUserPermissions(req, res, action, userId = null) {
                 }
             }
 
-            if (!targetUser.projectAdmin || !targetUser.projectAdmin.equals(adminId)) {
+            if (!targetUser.projectAdmins?.some(projectadmin => projectadmin._id.equals(adminId))) {
                 console.log("User not managed by this ProjectAdmin")
                 return res.status(403).json({ message: "User not in your team" })
             }
 
-            if (req.body.username || req.body.password || req.body.role || req.body.deputyOf || req.body.projects || req.body.projectAdmin) {
+            if (req.body.username || req.body.password || req.body.role || req.body.deputyOf || req.body.projects || req.body.projectAdmins) {
                 return res.status(403).json({ message: "Can only toggle disabled" })
             }
         }
@@ -57,7 +57,6 @@ async function checkUserPermissions(req, res, action, userId = null) {
 
     return res.status(403).json({ message: "Insufficient permissions" })
 }
-
 
 class userController {
     async getRoles(req, res) {
@@ -85,7 +84,7 @@ class userController {
             let usersData = []
 
             if (user.role === "Admin") {
-                const users = await User.find().populate("role deputyOf projects projectAdmin", "-password").select("-password")
+                const users = await User.find().populate("role deputyOf projects projectAdmins", "-password").select("-password")
                 usersData = users.map(user =>
                     formatUser(user)
                 )
@@ -99,9 +98,7 @@ class userController {
                     }
                 }
 
-                const teamUsers = await User.find({ projectAdmin: adminId })
-                    .populate("role deputyOf projects projectAdmin", "-password")
-                    .select("-password")
+                const teamUsers = await User.find({ projectAdmins: adminId }).populate("role deputyOf projects projectAdmins", "-password").select("-password")
 
                 usersData = teamUsers.map(user =>
                     formatUser(user)
@@ -123,7 +120,7 @@ class userController {
         try {
             await checkUserPermissions(req, res, "newUser")
 
-            const { username, password, role, deputyOf: deputyOfName, projectAdmin: projectAdminName } = req.body
+            const { username, password, role, deputyOf: deputyOfName, projectAdmins: projectAdminNames } = req.body
             const userRole = await Role.findOne({ value: role })
 
             if (!userRole) {
@@ -139,13 +136,10 @@ class userController {
                 deputyOfId = deputyUser._id
             }
 
-            let projectAdminId = null
-            if (role === "User" && projectAdminName) {
-                const projectAdmin = await User.findOne({ username: projectAdminName }).select("_id")
-                if (!projectAdmin) {
-                    return res.status(400).json({ message: "ProjectAdmin not found" })
-                }
-                projectAdminId = projectAdmin._id
+            let projectAdminsIds = []
+            if (role === "User" && projectAdminNames) {
+                const projectAdmins = await User.find({ username: { $in: projectAdminNames } }, "_id")
+                projectAdminsIds = projectAdmins.map(projectadmin => projectadmin._id)
             }
 
             const hashPassword = bcrypt.hashSync(`${password}`, 7)
@@ -155,12 +149,12 @@ class userController {
                 password: hashPassword,
                 role: userRole._id,
                 deputyOf: deputyOfId,
-                projectAdmin: projectAdminId,
+                projectAdmins: projectAdminsIds,
             })
             await newUser.save()
 
             const populatedUser = await User.findById(newUser._id)
-                .populate("role deputyOf projectAdmin", "-password")
+                .populate("role deputyOf projectAdmins", "-password")
                 .select("-password")
 
             console.log(`User ${populatedUser.username} added`)
@@ -180,7 +174,7 @@ class userController {
                 password,
                 role,
                 deputyOf: deputyOfName,
-                projectAdmin: projectAdminName,
+                projectAdmins: projectAdminNames,
                 projects: projectsNames,
                 disabled,
             } = req.body
@@ -206,7 +200,7 @@ class userController {
                 updateData.username = username.trim()
             }
 
-            if (password.trim()) {
+            if (password?.trim()) {
                 updateData.password = bcrypt.hashSync(password, 7)
             }
 
@@ -224,26 +218,23 @@ class userController {
                 }
             }
 
-            if (projectAdminName !== undefined) {
+            if (projectAdminNames !== undefined) {
+                await User.findByIdAndUpdate(id, { projectAdmins: [] });
 
-                if (projectAdminName) {
-                    const projectAdmin = await User.findOne({ username: projectAdminName })
-                    if (projectAdmin) {
-                        updateData.projectAdmin = projectAdmin._id
-                    }
-                } else {
-                    updateData.projectAdmin = null
+                if (projectAdminNames && projectAdminNames.length > 0) {
+                    const projectAdmins = await User.find({ username: { $in: projectAdminNames } }, "_id");
+                    const adminIds = projectAdmins.map(projectadmin => projectadmin._id);
+                    await User.findByIdAndUpdate(id, { $addToSet: { projectAdmins: { $each: adminIds } } });
                 }
             }
+
 
             if (projectsNames) {
                 const projectIds = await Project.find({ name: { $in: projectsNames } }, "_id")
                 updateData.projects = projectIds.map(project => project._id)
             }
 
-            const updatedUser = await User.findByIdAndUpdate(id, updateData, { new: true })
-                .populate("role deputyOf projectAdmin", "-password")
-                .select("-password")
+            const updatedUser = await User.findByIdAndUpdate(id, updateData, { new: true }).populate("role deputyOf projectAdmins", "-password").select("-password")
 
             console.log(`User ${updatedUser.username} updated`)
             res.status(200).json(formatUser(updatedUser))
@@ -254,43 +245,40 @@ class userController {
         }
     }
 
-
     async profile(req, res) {
         try {
-            const { id, username, password } = req.body;
+            const { id, username, password } = req.body
 
             if (!id) {
-                return res.status(400).json({ message: "User ID is required" });
+                return res.status(400).json({ message: "User ID is required" })
             }
 
-            const updateData = {};
-
+            const updateData = {}
 
             if (username) {
-                const existingUser = await User.findOne({ username, _id: { $ne: id } });
+                const existingUser = await User.findOne({ username, _id: { $ne: id } })
                 if (existingUser) {
-                    return res.status(400).json({ message: "Username already exists" });
+                    return res.status(400).json({ message: "Username already exists" })
                 }
-                updateData.username = username;
+                updateData.username = username
             }
 
             if (password && password.trim() !== "") {
-                const bcrypt = require("bcryptjs");
-                updateData.password = bcrypt.hashSync(password, 7);
+                updateData.password = bcrypt.hashSync(password, 7)
             }
 
-            const updatedUser = await User.findByIdAndUpdate(id, updateData, { new: true }).populate("role deputyOf projectAdmin", "-password").select("-password");
+            const updatedUser = await User.findByIdAndUpdate(id, updateData, { new: true }).populate("role deputyOf projectAdmins", "-password").select("-password")
 
             if (!updatedUser) {
-                return res.status(404).json({ message: "User not found" });
+                return res.status(404).json({ message: "User not found" })
             }
 
             console.log(`User ${updatedUser.username} updated`)
             res.status(200).json(formatUser(updatedUser))
 
         } catch (e) {
-            console.log("Route /server/user/profile don't work");
-            res.status(400).json({ message: "Server error", error: e.message });
+            console.log("Route /server/user/profile don't work")
+            res.status(400).json({ message: "Server error", error: e.message })
         }
     }
 
@@ -319,8 +307,8 @@ class userController {
             )
 
             await User.updateMany(
-                { projectAdmin: id },
-                { $set: { projectAdmin: null } }
+                { projectAdmins: id },
+                { $pull: { projectAdmins: id } }
             )
 
             const deletedUser = await User.findByIdAndDelete(id)

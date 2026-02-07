@@ -72,8 +72,8 @@ function formatUser(user) {
         deputyOf: user.deputyOf?.username || null,
         deputyOfId: user.deputyOf?._id || null,
 
-        projectAdmin: user.projectAdmin?.username || null,
-        projectAdminId: user.projectAdmin?._id || null,
+        projectAdmins: user.projectAdmins?.map(projectAdmin => projectAdmin.username) || [],
+        projectAdminsId: user.projectAdmins?.map(projectAdmin => projectAdmin._id) || [],
     }
 }
 

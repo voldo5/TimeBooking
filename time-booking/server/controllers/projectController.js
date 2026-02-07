@@ -4,7 +4,6 @@ const User = require("../models/User")
 
 const { formatProject } = require("../utils/generateRecords")
 
-
 class projectController {
     async getProjects(req, res) {
         try {
@@ -31,12 +30,13 @@ class projectController {
 
                 projects = adminUser.projects || []
             } else {
-                const currentUser = await User.findById(user.id).populate({
-                    path: 'projectAdmin',
-                    populate: { path: 'projects' }
-                }).select("-password")
+                const currentUser = await User.findById(user.id)
+                    .populate({
+                        path: 'projectAdmins',
+                        populate: { path: 'projects' }
+                    }).select("-password")
 
-                projects = currentUser?.projectAdmin?.projects || []
+                projects = currentUser?.projectAdmins?.flatMap(projectadmin => projectadmin.projects || []) || []
             }
 
             const projectsData = projects.map(project => formatProject(project))
@@ -54,7 +54,6 @@ class projectController {
             const user = req.user
             const { name, projectAdmin, disabled } = req.body
 
-
             if (!name?.trim()) {
                 return res.status(400).json({ message: "Project name is required" })
             }
@@ -68,7 +67,7 @@ class projectController {
                 return res.status(403).json({ message: "Insufficient permissions" })
             }
 
-            let newProjectAdminId = null;
+            let newProjectAdminId = null
             if (projectAdmin?.trim()) {
                 const newAdmin = await User.findOne({ username: projectAdmin })
                 if (!newAdmin) {
@@ -102,7 +101,6 @@ class projectController {
         try {
             const user = req.user
             const projectId = req.params.id
-
 
             const { name, disabled, projectAdmin: newProjectAdminName } = req.body
 
@@ -190,7 +188,6 @@ class projectController {
             const user = req.user
             const projId = req.params.id
 
-
             if (!projId) {
                 return res.status(400).json({ message: "Project id required" })
             }
@@ -221,7 +218,6 @@ class projectController {
             if (!hasAccess) {
                 return res.status(403).json({ message: "Insufficient permissions" })
             }
-
 
             const recordsCount = await Record.countDocuments({ project: projId })
             if (recordsCount > 0) {

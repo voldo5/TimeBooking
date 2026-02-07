@@ -1,6 +1,9 @@
+import { useUserStore } from "@store/dataStore";
 import "./FilterPanel.css";
 
 function FilterPanel({ config, setFilters, filters }) {
+  const authUser = useUserStore((state) => state.authUser);
+
   const handleChange = (fieldName, value) => {
     setFilters((prev) => {
       const updatedFilters = { ...prev, [fieldName]: value };
@@ -44,6 +47,8 @@ function FilterPanel({ config, setFilters, filters }) {
           </div>
         );
       }
+      
+      case "multiSelect":
       case "select": {
         const placeholder = `All ${field.label}s`;
         return (
@@ -86,8 +91,13 @@ function FilterPanel({ config, setFilters, filters }) {
         <input
           type="text"
           placeholder="Created By"
-          value={filters.createdBy || ""}
+          value={
+            authUser.role === "User"
+              ? authUser.username
+              : filters.createdBy || ""
+          }
           onChange={(e) => handleChange("createdBy", e.target.value)}
+          disabled={authUser.role === "User" ? true : false}
           style={{ color: filters.createdBy ? "black" : "rgba(0, 0, 0, 0.6)" }}
         />
       )}

@@ -44,22 +44,8 @@ function UsersPage({ logOut }) {
   );
 
   const userFormConfig = useMemo(
-    () => getUserFormConfig(roles, ["", ...projectAdmins]),
+    () => getUserFormConfig(roles, [...projectAdmins]),
     [roles, projectAdmins],
-  );
-
-  const formattedConfig = useMemo(
-    () =>
-      userFormConfig.fields.map((field) => {
-        if (field.name === "projectAdmin") {
-          return {
-            ...field,
-            options: field.options.slice(1),
-          };
-        }
-        return field;
-      }),
-    [userFormConfig.fields],
   );
 
   const columns = useMemo(
@@ -75,9 +61,17 @@ function UsersPage({ logOut }) {
         cell: ({ row }) => row.original.displayedRole,
       },
       {
-        accessorKey: "projectAdmin",
-        header: "Project Admin",
-        filterFn: "equals",
+        accessorKey: "projectAdmins",
+        header: "Project Admins",
+
+        filterFn: (row, id, value) => {
+          const admins = row.getValue(id) || [];
+          return admins.includes(value);
+        },
+        cell: ({ row }) => {
+          const admins = row.original.projectAdmins || [];
+          return admins.join(", ") || "";
+        },
       },
       {
         id: "command",
@@ -134,7 +128,7 @@ function UsersPage({ logOut }) {
     <div className="userContainer">
       <h1> Users Page</h1>
       <FilterPanel
-        config={{ ...userFormConfig, fields: formattedConfig }}
+        config={userFormConfig}
         setFilters={setFilters}
         filters={filters}
       />

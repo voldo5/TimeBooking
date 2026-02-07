@@ -22,8 +22,7 @@ function useSyncedData(dataType) {
       return users.map((user) => ({
         ...user,
         deputyOf: usersById[user.deputyOfId]?.username || user.deputyOf,
-        projectAdmin:
-          usersById[user.projectAdminId]?.username || user.projectAdmin,
+        projectAdmins: user.projectAdminsId.map(id => usersById[id]?.username).filter(Boolean) || [],
       }));
     }
 
