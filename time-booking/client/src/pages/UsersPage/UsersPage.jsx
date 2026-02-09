@@ -26,9 +26,14 @@ function UsersPage({ logOut }) {
             ? `Deputy of ${user.deputyOf}`
             : user.role;
 
+        const projectsArr = user.projects
+          .map((project) => project.name)
+          .join(", ");
+
         return {
           ...user,
           role: user.role,
+          projects: projectsArr,
           displayedRole,
         };
       }),
@@ -80,13 +85,19 @@ function UsersPage({ logOut }) {
           <div className="comButtons">
             <button
               className="editButton"
-              onClick={() => openEditorWithRecord(row.original)}
+              onClick={(event) => {
+                event.stopPropagation();
+                openEditorWithRecord(row.original);
+              }}
             >
               Edit
             </button>
             <button
               className="deleteButton"
-              onClick={() => deleteRecord(row.original)}
+              onClick={(event) => {
+                event.stopPropagation();
+                deleteRecord(row.original);
+              }}
             >
               Delete
             </button>

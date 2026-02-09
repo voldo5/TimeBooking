@@ -45,13 +45,19 @@ function DayStats({
           <div className="comButtons">
             <button
               className="editButton"
-              onClick={() => openEditorWithRecord(row.original)}
+              onClick={(event) => {
+                event.stopPropagation();
+                openEditorWithRecord(row.original);
+              }}
             >
               Edit
             </button>
             <button
               className="deleteButton"
-              onClick={() => deleteRecord(row.original)}
+              onClick={(event) => {
+                event.stopPropagation();
+                deleteRecord(row.original);
+              }}
             >
               Delete
             </button>
@@ -59,7 +65,7 @@ function DayStats({
         ),
       },
     ],
-    [deleteRecord, openEditorWithRecord]
+    [deleteRecord, openEditorWithRecord],
   );
 
   return (

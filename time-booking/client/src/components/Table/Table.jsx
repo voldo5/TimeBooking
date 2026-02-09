@@ -6,12 +6,21 @@ import {
   getFilteredRowModel,
 } from "@tanstack/react-table";
 import { useState, useMemo } from "react";
+import { createPortal } from "react-dom";
 import TopArrowIcon from "@assets/TopArrowIcon";
 import BottomArrowIcon from "@assets/BottomArrowIcon";
+import RecordDetails from "../RecordDetails/RecordDetails";
 import "./Table.css";
 
 function Table({ data, filters, columns }) {
   const [sorting, setSorting] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [rowData, setRowData] = useState(null);
+
+  function openRecordDetails(record) {
+    setRowData(record.original);
+    setIsOpen(true);
+  }
 
   const columnFilters = useMemo(() => {
     if (filters) {
@@ -57,6 +66,8 @@ function Table({ data, filters, columns }) {
 
   return (
     <div className="tableContainer">
+      {isOpen &&
+        createPortal(<RecordDetails record={rowData} setIsOpen={setIsOpen} />, document.body)}
       <table className="table">
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -98,11 +109,8 @@ function Table({ data, filters, columns }) {
         <tbody>
           {table.getRowModel().rows.map((row) => (
             <tr
-              style={{
-                backgroundColor: row.original?.disabled
-                  ? " rgba(219, 80, 80, 0.1)"
-                  : " transparent",
-              }}
+              className={row.original?.disabled ? "disabledRow" : ""}
+              onClick={() => openRecordDetails(row)}
               key={row.id}
             >
               {row.getVisibleCells().map((cell) => {

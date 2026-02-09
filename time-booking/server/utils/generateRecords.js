@@ -35,12 +35,15 @@ function formatRecord(record) {
 
     return {
         id: record._id,
-        date: getLocalDate(record.date),
         project: record.project.name,
         task: record.task,
         effort: record.effort,
         comment,
         createdBy: record.createdBy.username,
+        date: getLocalDate(record.date),
+        lastEditor: record.lastEditor?.username || "",
+        lastModifiedDate: record.lastModifiedDate ? getLocalDate(record.lastModifiedDate) : "",
+
         projectId: record.project._id,
         createdById: record.createdBy._id,
     }
@@ -50,13 +53,14 @@ function formatProject(project) {
     return {
         id: project._id,
         name: project.name,
-        disabled: project.disabled,
 
         createdBy: project.createdBy?.username,
         createdById: project.createdBy?._id,
 
         projectAdmin: project.projectAdmin?.username || null,
         projectAdminId: project.projectAdmin?._id || null,
+
+        disabled: project.disabled,
     }
 }
 
@@ -67,13 +71,14 @@ function formatUser(user) {
         username: user.username,
         role: user.role?.value || null,
         projects: user.projects || [],
-        disabled: user.disabled || false,
 
         deputyOf: user.deputyOf?.username || null,
         deputyOfId: user.deputyOf?._id || null,
 
         projectAdmins: user.projectAdmins?.map(projectAdmin => projectAdmin.username) || [],
-        projectAdminsId: user.projectAdmins?.map(projectAdmin => projectAdmin._id) || [],
+        projectAdminsId: user.projectAdmins?.map(projectAdmin => projectAdmin._id) || [], 
+
+        disabled: user.disabled || false,
     }
 }
 

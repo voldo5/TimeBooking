@@ -1,0 +1,45 @@
+.recordDetails {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  z-index: 10;
+}
+
+.recordDetails .recordDetailsContainer {
+  position: relative;
+  width: 600px;
+  margin: auto;
+  background: whitesmoke;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  z-index: 10;
+}
+
+.recordDetails h2 {
+  color: #1c63a2;
+  margin-bottom: 20px;
+}
+
+.recordDetails .descriptionListItem {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid gray;
+  padding: 5px;
+}
+
+.recordDetails .descriptionListItem:last-child {
+  border-bottom: 1px solid transparent;
+}
+
+.recordDetails .descriptionListItem h4 {
+  flex-shrink: 0;
+  color: #1c63a2;
+  width: auto;
+  min-width: 120px;
+}

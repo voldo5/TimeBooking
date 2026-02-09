@@ -16,12 +16,12 @@ async function checkUserPermissions(req, res, action, userId = null) {
         if (user.role !== "Admin") {
             return res.status(403).json({ message: "Main admin access required" })
         }
-        return
+        return true
     }
 
     if (action === "editUser") {
         if (user.role === "Admin") {
-            return
+            return true
         }
 
         if (user.role === "ProjectAdmin" || user.role === "ProjectAdminDeputy") {
@@ -47,12 +47,28 @@ async function checkUserPermissions(req, res, action, userId = null) {
                 return res.status(403).json({ message: "User not in your team" })
             }
 
-            if (req.body.username || req.body.password || req.body.role || req.body.deputyOf || req.body.projects || req.body.projectAdmins) {
-                return res.status(403).json({ message: "Can only toggle disabled" })
-            }
-        }
+            const {
+                username,
+                password,
+                role,
+                deputyOf,
+                projects
+            } = req.body
 
-        return
+            const isChangingUsername = username && username !== targetUser.username
+            const isChangingPassword = password && password.trim() !== ''
+            const isChangingRole = role && role !== targetUser.role.value
+            const isChangingDeputyOf = deputyOf !== undefined && deputyOf !== (targetUser.deputyOf?.username || '')
+            const isChangingProjects = projects !== undefined
+
+            if (isChangingUsername || isChangingPassword || isChangingRole || isChangingDeputyOf || isChangingProjects) {
+                return res.status(403).json({
+                    message: "ProjectAdmin can only edit 'disabled' and 'projectAdmins' fields"
+                })
+            }
+
+            return true
+        }
     }
 
     return res.status(403).json({ message: "Insufficient permissions" })
@@ -100,9 +116,11 @@ class userController {
 
                 const teamUsers = await User.find({ projectAdmins: adminId }).populate("role deputyOf projects projectAdmins", "-password").select("-password")
 
-                usersData = teamUsers.map(user =>
-                    formatUser(user)
-                )
+                const allAdminsOfTeam = await User.distinct("projectAdmins", { _id: { $in: teamUsers.map(user => user._id) } })
+                const adminUsers = await User.find({ _id: { $in: allAdminsOfTeam } }).populate("role deputyOf projects projectAdmins", "-password").select("-password")
+
+                const allUsers = [...teamUsers, ...adminUsers]
+                usersData = allUsers.map(user => formatUser(user))
             } else {
                 usersData = []
             }
@@ -118,7 +136,11 @@ class userController {
 
     async newUser(req, res) {
         try {
-            await checkUserPermissions(req, res, "newUser")
+            const permissionResult = await checkUserPermissions(req, res, "newUser")
+
+            if (permissionResult !== true) {
+                return
+            }
 
             const { username, password, role, deputyOf: deputyOfName, projectAdmins: projectAdminNames } = req.body
             const userRole = await Role.findOne({ value: role })
@@ -169,6 +191,7 @@ class userController {
     async editUser(req, res) {
         try {
             const id = req.params.id
+            const user = req.user
             const {
                 username,
                 password,
@@ -183,7 +206,46 @@ class userController {
                 return res.status(400).json({ message: "User id is required" })
             }
 
-            await checkUserPermissions(req, res, "editUser", id)
+            const permissionResult = await checkUserPermissions(req, res, "editUser", id)
+
+            if (permissionResult !== true) {
+                return
+            }
+
+            if ((user.role === "ProjectAdmin" || user.role === "ProjectAdminDeputy") && projectAdminNames !== undefined) {
+                let adminId = user.id
+                if (user.role === "ProjectAdminDeputy") {
+                    const deputyUser = await User.findById(user.id).select("deputyOf")
+                    adminId = deputyUser?.deputyOf || user.id
+                }
+
+                const targetUser = await User.findById(id).populate("projectAdmins")
+
+
+                const currentAdminIds = targetUser.projectAdmins.map(projectadmin => projectadmin._id.toString())
+
+
+                const newAdminDocs = await User.find({ username: { $in: projectAdminNames } }, "_id")
+                const newAdminIds = newAdminDocs.map(user => user._id.toString())
+
+                const addedAdmins = newAdminIds.filter(id => !currentAdminIds.includes(id))
+                if (addedAdmins.length > 0) {
+                    return res.status(403).json({
+                        message: "ProjectAdmin cannot add new projectAdmins"
+                    })
+                }
+
+                const removedAdmins = currentAdminIds.filter(id => !newAdminIds.includes(id))
+                if (removedAdmins.length > 0) {
+                    const removingOnlySelf = removedAdmins.length === 1 && removedAdmins[0] === adminId.toString()
+
+                    if (!removingOnlySelf) {
+                        return res.status(403).json({
+                            message: "ProjectAdmin can only remove themselves from projectAdmins list"
+                        })
+                    }
+                }
+            }
 
             const currentUser = await User.findById(id).populate("role")
             if (!currentUser) {
@@ -219,12 +281,12 @@ class userController {
             }
 
             if (projectAdminNames !== undefined) {
-                await User.findByIdAndUpdate(id, { projectAdmins: [] });
+                await User.findByIdAndUpdate(id, { projectAdmins: [] })
 
                 if (projectAdminNames && projectAdminNames.length > 0) {
-                    const projectAdmins = await User.find({ username: { $in: projectAdminNames } }, "_id");
-                    const adminIds = projectAdmins.map(projectadmin => projectadmin._id);
-                    await User.findByIdAndUpdate(id, { $addToSet: { projectAdmins: { $each: adminIds } } });
+                    const projectAdmins = await User.find({ username: { $in: projectAdminNames } }, "_id")
+                    const adminIds = projectAdmins.map(projectadmin => projectadmin._id)
+                    await User.findByIdAndUpdate(id, { $addToSet: { projectAdmins: { $each: adminIds } } })
                 }
             }
 
@@ -285,10 +347,14 @@ class userController {
     async deleteUser(req, res) {
         try {
             const id = req.params.id
-            await checkUserPermissions(req, res, "deleteUser", id)
+            const permissionResult = await checkUserPermissions(req, res, "deleteUser", id)
 
             if (!id) {
                 return res.status(400).json({ message: `User id are required` })
+            }
+
+            if (permissionResult !== true) {
+                return
             }
 
             const userToDelete = await User.findById(id).populate("role").select("-password")

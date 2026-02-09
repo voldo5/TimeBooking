@@ -67,15 +67,19 @@ function ProjectsTasks({ logOut }) {
           <div className="comButtons">
             <button
               className="editButton"
-              onClick={() =>
-                openEditorWithRecord({ type: "Project", ...row.original })
-              }
+              onClick={(event) => {
+                event.stopPropagation();
+                openEditorWithRecord({ type: "Project", ...row.original });
+              }}
             >
               Edit
             </button>
             <button
               className="deleteButton"
-              onClick={() => deleteRecord({ type: "Project", ...row.original })}
+              onClick={(event) => {
+                event.stopPropagation();
+                deleteRecord({ type: "Project", ...row.original });
+              }}
             >
               Delete
             </button>

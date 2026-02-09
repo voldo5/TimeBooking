@@ -12,7 +12,7 @@ class recordController {
             if (user.role === "Admin") {
                 const allProjects = await Project.find({}).select('_id')
                 const projectIds = allProjects.map(project => project._id)
-                records = await Record.find({ project: { $in: projectIds } }).populate("project createdBy", "-password").select("-password")
+                records = await Record.find({ project: { $in: projectIds } }).populate("project createdBy lastEditor", "-password").select("-password")
             } else if (user.role === "ProjectAdmin" || user.role === "ProjectAdminDeputy") {
                 let adminId = user.id
 
@@ -30,9 +30,9 @@ class recordController {
                 }
 
                 const projectIds = adminUser.projects || []
-                records = await Record.find({ project: { $in: projectIds } }).populate("project createdBy", "-password").select("-password")
+                records = await Record.find({ project: { $in: projectIds } }).populate("project createdBy lastEditor", "-password").select("-password")
             } else {
-                records = await Record.find({ createdBy: user.id }).populate("project createdBy", "-password").select("-password")
+                records = await Record.find({ createdBy: user.id }).populate("project createdBy lastEditor", "-password").select("-password")
             }
 
             const recordsData = records.map(record => formatRecord(record))
@@ -90,7 +90,7 @@ class recordController {
             const record = new Record(recordData)
             await record.save()
 
-            const populatedRecord = await Record.findById(record._id).populate("project createdBy", "-password").select("-password")
+            const populatedRecord = await Record.findById(record._id).populate("project createdBy lastEditor", "-password").select("-password")
 
             console.log(`Record added ${formatRecord(populatedRecord)}`)
             res.status(200).json(formatRecord(populatedRecord))
@@ -154,8 +154,10 @@ class recordController {
                 return res.status(403).json({ message: "Insufficient permissions" })
             }
 
-            const updateData = { date, task, effort, comment, project: newProjectId }
-            const updatedRecord = await Record.findByIdAndUpdate(id, updateData, { new: true }).populate("project createdBy", "-password").select("-password")
+            const updateData = {
+                date, task, effort, comment, project: newProjectId, lastEditor: user.id, lastModifiedDate: new Date()
+            }
+            const updatedRecord = await Record.findByIdAndUpdate(id, updateData, { new: true }).populate("project createdBy lastEditor", "-password").select("-password")
 
             console.log(`Record that was created by ${createdBy} at ${date} updated`)
             res.status(200).json(formatRecord(updatedRecord))
