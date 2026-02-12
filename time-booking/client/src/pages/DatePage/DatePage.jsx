@@ -25,15 +25,16 @@ function DatePage({ logOut }) {
   const authUser = useUserStore((state) => state.authUser);
   const data = useRecordStore((state) => state.records);
 
-  const projects = useProjectStore((state) => state.projects).map(
-    (project) => project.name,
-  );
+  const projects = useProjectStore((state) => state.projects);
   const tasks = useTaskStore((state) => state.tasks);
 
-  const config = useMemo(
-    () => getRecordFormConfig(projects, tasks, selectedDate),
-    [projects, tasks, selectedDate],
-  );
+  const enabledRecordFormConfig = useMemo(() => {
+    const enabledProjectNames = projects
+      .filter((project) => !project.disabled)
+      .map((project) => project.name);
+
+    return getRecordFormConfig(enabledProjectNames, tasks, selectedDate);
+  }, [projects, tasks, selectedDate]);
 
   const records = useMemo(() => {
     if (authUser.role === "User") {
@@ -179,7 +180,7 @@ function DatePage({ logOut }) {
           onClose={closeCreator}
           onAdd={addRecord}
           onUpdate={updateRecord}
-          config={config}
+          config={enabledRecordFormConfig}
         />
       )}
 

@@ -5,7 +5,7 @@ const bcrypt = require("bcryptjs")
 
 const { formatUser } = require("../utils/generateRecords")
 
-async function checkUserPermissions(req, res, action, userId = null) {
+async function checkUserPermissions(req, res, action, targetUserId = null) {
     const user = req.user
 
     if (user?.disabled) {
@@ -21,11 +21,15 @@ async function checkUserPermissions(req, res, action, userId = null) {
 
     if (action === "editUser") {
         if (user.role === "Admin") {
+            if (targetUserId === user.id && req.body.disabled === true) {
+                return res.status(403).json({ message: "Cannot disable yourself" });
+            }
             return true
         }
 
+
         if (user.role === "ProjectAdmin" || user.role === "ProjectAdminDeputy") {
-            const targetUser = await User.findById(userId).populate("role projectAdmins", "value").select("-password")
+            const targetUser = await User.findById(targetUserId).populate("role projectAdmins", "value").select("-password")
             if (!targetUser) {
                 return res.status(404).json({ message: "User not found" })
             }
@@ -346,6 +350,7 @@ class userController {
 
     async deleteUser(req, res) {
         try {
+            const user = req.user
             const id = req.params.id
             const permissionResult = await checkUserPermissions(req, res, "deleteUser", id)
 
@@ -360,6 +365,17 @@ class userController {
             const userToDelete = await User.findById(id).populate("role").select("-password")
             if (!userToDelete) {
                 return res.status(404).json({ message: "User not found" })
+            }
+
+            if (userToDelete._id === user.id) {
+                return res.status(404).json({ message: "You cannot delete your own account" })
+            }
+
+            const userRecordCount = await Record.countDocuments({ createdBy: id })
+            if (userRecords.length >= 1) {
+                return res.status(400).json({
+                    message: `Cannot delete user "${userToDelete.username}". This user has ${userRecordCount} record(s). Delete records first.` 
+                })
             }
 
             await Project.updateMany(

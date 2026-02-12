@@ -150,7 +150,7 @@ function RecordForm({
               ▾
             </button>
 
-            {dropdownOpen[field.name] && (
+            {dropdownOpen[field.name] && field.options.length > 0 && (
               <ul className="selectDropdown">
                 {field.options.map((option, index) => (
                   <li

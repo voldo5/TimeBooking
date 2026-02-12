@@ -7,6 +7,7 @@ import { useUserStore, useRoleStore } from "@/store/dataStore";
 import TopRightControls from "@components/TopRightControls/TopRightControls";
 import FilterPanel from "@components/FilterPanel/FilterPanel";
 import useSyncedData from "@hooks/useSyncedData";
+import { useAlertStore } from "@/store/modalWindowStore";
 import "./UsersPage.css";
 
 function UsersPage({ logOut }) {
@@ -15,8 +16,11 @@ function UsersPage({ logOut }) {
   const [filters, setFilters] = useState({});
 
   const syncedUsers = useSyncedData("users");
+  const syncedRecords = useSyncedData("records");
   const roles = useRoleStore((state) => state.roles);
   const authUser = useUserStore((state) => state.authUser);
+
+  const addAlert = useAlertStore((state) => state.addAlert);
 
   const formattedUsers = useMemo(
     () =>
@@ -132,7 +136,24 @@ function UsersPage({ logOut }) {
   }
 
   async function deleteRecord(deletedRecord) {
-    await UserService.deleteExistingUser(deletedRecord);
+    const userRecords = syncedRecords.filter((record) => {
+      return record.createdById === deletedRecord.id;
+    });
+    if (deletedRecord.id === authUser.id) {
+      addAlert(
+        "User not deleted",
+        `You cannot delete your own account`,
+        "error",
+      );
+    } else if (userRecords.length >= 1) {
+      addAlert(
+        "User not deleted",
+        `This user has ${userRecords.length} record(s). Delete records first.`,
+        "error",
+      );
+    } else {
+      await UserService.deleteExistingUser(deletedRecord); 
+    }
   }
 
   return (
