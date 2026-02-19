@@ -1,5 +1,8 @@
 import { getTodayDateString } from "@utils/generateDate";
 
+//KD: I see that this function is used in the same functions in DatePage and MainPage 
+// so may be it is better to create custom hook for this ?
+
 export const getRecordFormConfig = (projects, tasks, defaultDate = getTodayDateString()) => {
     return {
         fields: [

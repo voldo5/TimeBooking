@@ -5,6 +5,17 @@ const api = axios.create({
     withCredentials: true
 })
 
+//would be better to use 
+/*
+export const HTTP_STATUS = {
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  INTERNAL_ERROR: 500,
+};
+
+*/
+
 api.interceptors.request.use((config) => {
     const accessToken = localStorage.getItem("accessToken")
     if (accessToken) {

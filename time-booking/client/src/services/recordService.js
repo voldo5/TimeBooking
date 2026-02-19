@@ -3,7 +3,32 @@ import api from "./api"
 import { useRecordStore } from "@/store/dataStore";
 import { useAlertStore } from "@/store/modalWindowStore";
 import { useLoadStore } from "@/store/uiStore";
+/*
+A class is useful when:
 
+you store internal state (this.something)
+
+you need inheritance
+
+you need multiple instances
+
+you want encapsulation of private fields
+
+But in your code:
+
+every method is stateless
+
+nothing uses this
+
+you export a single instance (export default new RecordService())
+
+all logic is functional
+
+So the class is acting like a namespace, not an object.
+
+Better alternative: a simple object
+
+*/
 class RecordService {
     async getRecords() {
         try {
@@ -11,6 +36,7 @@ class RecordService {
             const response = await api.get('/records')
             if (!response.data) {
                 console.log({ message: "Error in route get/records" })
+                //is not it needed to add alert ?
                 return false
             }
             useRecordStore.getState().setRecords(response.data)
@@ -31,6 +57,7 @@ class RecordService {
             const response = await api.post('/record', newRecord)
             if (!response.data) {
                 console.log({ message: "Error in route post/record" })
+                //is not it needed to add alert ?
                 return false
             }
             useRecordStore.getState().addRecord(response.data)
@@ -49,6 +76,7 @@ class RecordService {
             const response = await api.put(`/record/${updatedRecord.id}`, updatedRecord)
             if (!response.data) {
                 console.log({ message: "Error in route put/record" })
+                //is not it needed to add alert ?
                 return false
             }
             useRecordStore.getState().updateRecord(response.data)
@@ -68,6 +96,7 @@ class RecordService {
             const response = await api.delete(`/record/${deletedRecord.id}`)
             if (!response.data) {
                 console.log({ message: "Error in route delete/record" })
+                //is not it needed to add alert ?
                 return false
             }
             useRecordStore.getState().deleteRecord(response.data)
@@ -85,6 +114,7 @@ class RecordService {
             const response = await api.delete(`/records`, { data: { project } })
             if (!response.data) {
                 console.log({ message: "Error in route delete/records" })
+                //is not it needed to add alert ?
                 return false
             }
             useRecordStore.getState().deleteRecords(response.data[0].project)

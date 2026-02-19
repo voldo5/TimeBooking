@@ -3,6 +3,8 @@ import { useProjectStore } from '@/store/dataStore'
 import { useAlertStore } from "@/store/modalWindowStore";
 
 class ProjectService {
+        // the same - if there are no fields and constructor in class - the better decision is using simple object
+
     async getProjects() {
         try {
             const response = await api.get('/projects')
@@ -26,6 +28,7 @@ class ProjectService {
             const response = await api.post('/project', newProject)
             if (!response.data) {
                 console.log({ message: 'Error in route post/project' })
+                //is not it needed to add alert ?
                 return false
             }
             useProjectStore.getState().addProject(response.data)
@@ -37,6 +40,7 @@ class ProjectService {
             if (!isRecordCreating && e.response?.data?.message !== "Project already exists") {
                 useAlertStore.getState().addAlert("Project not added", errorMessage, "error")
             }
+            //is not it needed to add alert "Project already exists" ?
             return false
         }
     }
@@ -46,6 +50,7 @@ class ProjectService {
             const response = await api.put(`/project/${updatedProject.id}`, updatedProject)
             if (!response.data) {
                 console.log({ message: 'Error in route put/project' })
+                //is not it needed to add alert ?
                 return false
             }
             useProjectStore.getState().updateProject(response.data)
@@ -64,6 +69,7 @@ class ProjectService {
             const response = await api.delete(`/project/${deletedProject.id}`)
             if (!response.data) {
                 console.log({ message: 'Error in route delete/project' })
+                //is not it needed to add alert ?
                 return false
             }
             useProjectStore.getState().deleteProject(response.data)

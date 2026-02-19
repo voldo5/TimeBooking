@@ -5,6 +5,9 @@ import { useMemo } from "react";
 
 import "./DayStats.css";
 
+//KD: the same about using css modules
+//the same about using prop-types to describe types of Props
+
 function DayStats({
   setIsOpen,
   daysRecords,

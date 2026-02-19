@@ -72,7 +72,7 @@ function Table({ data, filters, columns }) {
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
+              {headerGroup.headers.map((header) => { //KD: it is better to move to component Header
                 const canSort = header.column.getCanSort();
                 const sortDirection = header.column.getIsSorted();
 
@@ -107,7 +107,7 @@ function Table({ data, filters, columns }) {
           ))}
         </thead>
         <tbody>
-          {table.getRowModel().rows.map((row) => (
+          {table.getRowModel().rows.map((row) => ( //KD: it is better to move to component Cell
             <tr
               className={row.original?.disabled ? "disabledRow" : ""}
               onClick={() => openRecordDetails(row)}

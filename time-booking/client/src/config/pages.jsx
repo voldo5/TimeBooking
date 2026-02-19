@@ -3,6 +3,7 @@ import DatePage from "@/pages/DatePage/DatePage";
 import UsersPage from "@/pages/UsersPage/UsersPage";
 import ProjectsTasks from "@/pages/ProjectsTasksPage/ProjectsTasksPage";
 
+//KD: because it is array of simple objects - the name of file should be pages.js
 const pages = [
   {
     content: MainPage,

@@ -1,6 +1,32 @@
 import { useMemo } from "react";
 import { useRecordStore, useUserStore, useProjectStore } from "@/store/dataStore";
 
+//KD: The better solution - is to use three separate hooks  
+// for instance 
+/*
+
+function useSyncedRecords() {
+  const records = useRecordStore(s => s.records);
+  const usersById = useUserStore(s => s.usersById);
+  const projectsById = useProjectStore(s => s.projectsById);
+
+  return useMemo(() => {
+    return records.map(record => ({
+      ...record,
+      createdBy: usersById[record.createdById]?.username || record.createdBy,
+      project: projectsById[record.projectId]?.name || record.project,
+    }));
+  }, [records, usersById, projectsById]);
+}
+
+According to AI 
+Create separate hooks if:
+-You want better performance
+-You want cleaner, more maintainable code
+-Each data type has unique logic
+-You want to avoid unnecessary re-renders
+*/
+
 function useSyncedData(dataType) {
   const records = useRecordStore((state) => state.records);
   const users = useUserStore((state) => state.users);

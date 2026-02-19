@@ -2,6 +2,9 @@ import { useState, useEffect, useRef } from "react";
 import CloseButton from "@components/CloseButton/CloseButton";
 import "./RecordForm.css";
 
+//KD: I see that addREcord/updateRecord are the same in MainPage and DatePage and very similar in ProjectTasksPage 
+// may be they could be moved to custom hook ?
+
 function RecordForm({
   user,
   setIsOpen,
@@ -117,7 +120,7 @@ function RecordForm({
           </label>
         );
       }
-      case "select": {
+      case "select": { //KD:it is hard to read - better to move to separate component and add title to button
         const disableInputForPage =
           config?.page === "Users" ||
           config?.page === "Projects/Tasks" ||
@@ -166,8 +169,8 @@ function RecordForm({
         );
       }
 
-      case "multiSelect": {
-        return (
+      case "multiSelect": { //KD:the same
+        return ( 
           <div
             className="selectInputContainer"
             ref={(element) => (dropdownRefs.current[field.name] = element)}
@@ -284,7 +287,7 @@ function RecordForm({
         <h2>{initialData ? config?.title?.edit : config?.title?.create}</h2>
 
         <form onSubmit={handleSubmit}>
-          {config.fields.map((field) => {
+          {config.fields.map((field) => { //KD: it is better to move to separate component FormField
             if (
               field.name === "deputyOf" &&
               formValues.role !== "ProjectAdminDeputy"

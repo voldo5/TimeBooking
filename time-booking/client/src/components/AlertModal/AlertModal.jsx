@@ -4,6 +4,10 @@ import ConfirmIcon from "@/assets/ConfirmIcon";
 import CancelIcon from "@/assets/ErrorIcon";
 import "./AlertModal.css";
 
+//the same about using css modules
+//would be better to use constant instead of 20
+//add title to button 
+
 const AlertModal = () => {
   const { alerts, removeAlert } = useAlertStore();
 

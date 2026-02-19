@@ -4,6 +4,7 @@ import { useUserStore } from "@/store/dataStore";
 import { useAlertStore } from "@/store/modalWindowStore";
 
 class AuthService {
+    // the same - if there are no fields and constructor in class - the better decision is using simple object
 
 
     async loginUser({ username, password }, setError) {

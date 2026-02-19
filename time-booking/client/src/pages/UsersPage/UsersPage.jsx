@@ -83,6 +83,7 @@ function UsersPage({ logOut }) {
         },
       },
       {
+        //KD: it is better to create CellAction component and it looks like it can be common for MainPage too ?
         id: "command",
         header: "Command",
         cell: ({ row }) => (
@@ -152,7 +153,7 @@ function UsersPage({ logOut }) {
         "error",
       );
     } else {
-      await UserService.deleteExistingUser(deletedRecord); 
+      await UserService.deleteExistingUser(deletedRecord);
     }
   }
 

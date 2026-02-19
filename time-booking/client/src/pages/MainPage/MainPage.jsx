@@ -80,7 +80,7 @@ function MainPage({ isLoading, logOut }) {
         accessorKey: "createdBy",
         header: "CreatedBy",
       },
-      {
+      { //KD: it is better to create separate CellActions component
         id: "command",
         header: "Command",
         cell: ({ row }) => (

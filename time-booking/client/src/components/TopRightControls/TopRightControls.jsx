@@ -3,6 +3,9 @@ import CreateRecordButton from "@components/CreateRecordButton/CreateRecordButto
 import ExitButton from "@components/ExitButton/ExitButton";
 import "./TopRightControls.css";
 
+//KD: Because you do not use Typescript - it can be good idea to use prop-typess (npm install prop-types)
+//to describe types of Props
+
 function TopRightControls({ onCreate, logOut, filters }) {
   return (
     <div className="topRightControls">

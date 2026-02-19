@@ -3,6 +3,9 @@ import { useConfirmStore } from "@/store/modalWindowStore";
 
 import "./ConfirmModal.css";
 
+//the same about using css modules
+//would be better to use constant instead of 20
+
 function ConfirmPopup() {
   const { isOpen, title, message, confirm, cancel } = useConfirmStore();
 

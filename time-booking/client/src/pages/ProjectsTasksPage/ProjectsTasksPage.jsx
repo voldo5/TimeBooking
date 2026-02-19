@@ -63,7 +63,7 @@ function ProjectsTasks({ logOut }) {
       {
         id: "command",
         header: "Command",
-        cell: ({ row }) => (
+        cell: ({ row }) => ( //KD: it is better to create CellAction component and it looks like it can be common for MainPage too ?
           <div className="comButtons">
             <button
               className="editButton"

@@ -24,7 +24,7 @@ function FilterPanel({ config, setFilters, filters }) {
 
     switch (field.type) {
       case "date": {
-        return (
+        return ( //KD: it is better to move to separate component
           <div className="dateRange" key={field.name}>
             <input
               type="date"
@@ -49,7 +49,7 @@ function FilterPanel({ config, setFilters, filters }) {
       }
       
       case "multiSelect":
-      case "select": {
+      case "select": { //KD:te same
         const placeholder = `All ${field.label}s`;
         return (
           <select {...commonProps} key={field.name}>
@@ -84,14 +84,14 @@ function FilterPanel({ config, setFilters, filters }) {
   return (
     <div className="filterPanel">
       {config.fields
-        .filter((field) => field?.filter)
+        .filter((field) => field?.filter) //KD: it is better to move to useMemo in MainPage/ProjectTasksPage/UsersPage
         .map((field) => renderFilter(field))}
 
       {config.page === "Main" && (
         <input
           type="text"
           placeholder="Created By"
-          value={
+          value={ //KD:it is better to move outside the render
             authUser.role === "User"
               ? authUser.username
               : filters.createdBy || ""

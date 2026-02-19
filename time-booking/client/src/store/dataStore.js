@@ -5,6 +5,7 @@ export const useRecordStore = create((set, get) => ({
     recordsById: {},
 
     setRecords: (newRecords) => {
+        // would be better to use separate method for this
         const recordsById = newRecords.reduce((acc, record) => {
             acc[record.id] = record
             return acc
@@ -34,6 +35,7 @@ export const useRecordStore = create((set, get) => ({
 
     deleteRecords: (projectName) => {
         const remainingRecords = get().records.filter((record) => record.project !== projectName)
+          // would be better to use separate method for this
         const recordsById = remainingRecords.reduce((acc, record) => {
             acc[record.id] = record
             return acc
@@ -49,6 +51,7 @@ export const useUserStore = create((set, get) => ({
     authUser: { username: "Admin", role: "Admin" },
 
     setUsers: (newUsers) => {
+        // would be better to use separate method for this
         const usersById = newUsers.reduce((acc, user) => {
             acc[user.id] = user
             return acc
@@ -84,6 +87,7 @@ export const useProjectStore = create((set, get) => ({
     projectsById: {},
 
     setProjects: (newProjects) => {
+        // would be better to use separate method for this
         const projectsById = newProjects.reduce((acc, project) => {
             acc[project.id] = project
             return acc

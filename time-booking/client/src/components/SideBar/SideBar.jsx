@@ -10,6 +10,23 @@ import SettingsIcon from "@/assets/SettingsIcon";
 import RecordForm from "@components/RecordForm/RecordForm";
 import "./SideBar.css";
 
+//KD: it is better to use css modules instead of css files because 
+/* According to AI:
+CSS Modules are better for:
+-medium/large apps
+-teams
+-long-term maintainability
+-avoiding CSS conflicts
+-clean architecture
+
+✔ Plain CSS is fine for:
+-very small apps
+-quick prototypes
+-beginners learning basics
+
+But once your app grows, global CSS becomes a liability.
+*/
+
 function hasPageAccess(pagePermission, authUserRole) {
   if (authUserRole === "Admin") {
     return true;
@@ -42,6 +59,8 @@ function SideBar() {
     await UserService.editProfile(updatedRecord, setError);
   }
 
+  //KD: It is hard to notice burgerButton - may be it should be in other place ?
+
   return (
     <>
       <div
@@ -56,7 +75,6 @@ function SideBar() {
             <SettingsIcon className="settingsIcon" size={25} />
           </button>
         </div>
-
         <button
           className="burgerButton"
           onClick={() => {

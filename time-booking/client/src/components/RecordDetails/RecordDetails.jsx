@@ -8,9 +8,9 @@ function RecordDetails({ record, setIsOpen }) {
       <div className="recordDetailsContainer">
         <h2>Record Details</h2>
         <ul>
-          {Object.entries(record)
+          {Object.entries(record) //KD:it is better to move outside the render
             .filter(([key]) => !key.endsWith("Id") && key !== "displayedRole")
-            .map((cell, key) => {
+            .map((cell, key) => { //KD: it is better to move to small Cell component
               if (cell[0] === "projectAdmins") {
                 cell[1] = cell[1].join(", ");
               }

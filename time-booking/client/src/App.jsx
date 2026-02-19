@@ -22,14 +22,13 @@ import RoleService from "@services/roleService";
 
 import { useLoadStore } from "@store/uiStore";
 
-function PrivateRoute({ isLogged, children }) {
-  return isLogged ? children : <Navigate to="/auth" />;
-}
+// it is feather improvement - use Typescript ( according to AI 60-70% React apps using TypeScript now and TypeScript is now the default choice for new projects)
 
-function App() {
-  const isLoading = useLoadStore((state) => state.isLoading);
+/* now Login form is shown even when user is logged when we refresh app 
+  we can make small changes to prevent it: 
 
-  const [isLogged, setIsLogged] = useState(false);
+  ...
+  const [isAuthChecked, setIsAuthChecked] = useState(false);
 
   useEffect(() => {
     const checkIsAuth = async () => {
@@ -38,11 +37,54 @@ function App() {
         if (isSuccess) {
           setIsLogged(true);
         }
+        setIsAuthChecked(true);
+      } else {
+        setIsAuthChecked(true);
       }
     };
 
-    checkIsAuth();
-  }, []);
+    if (!isAuthChecked) {
+      checkIsAuth();
+    }
+  }, [isAuthChecked]);
+
+  ...
+
+
+ if (!isAuthChecked) {
+    return null;
+  } 
+    ...
+
+*/
+
+function PrivateRoute({ isLogged, children }) {
+  return isLogged ? children : <Navigate to="/auth" />;
+}
+
+function App() {
+  const isLoading = useLoadStore((state) => state.isLoading);
+
+  const [isLogged, setIsLogged] = useState(false);
+  const [isAuthChecked, setIsAuthChecked] = useState(false);
+
+  useEffect(() => {
+    const checkIsAuth = async () => {
+      if (localStorage.getItem("accessToken")) {
+        const isSuccess = await AuthService.checkAuth();
+        if (isSuccess) {
+          setIsLogged(true);
+        }
+        setIsAuthChecked(true);
+      } else {
+        setIsAuthChecked(true);
+      }
+    };
+
+    if (!isAuthChecked) {
+      checkIsAuth();
+    }
+  }, [isAuthChecked]);
 
   useEffect(() => {
     if (!isLogged) {
@@ -66,6 +108,12 @@ function App() {
       setIsLogged(!isLogged);
     }
   }
+
+  if (!isAuthChecked) {
+    return null;
+  }
+
+  //It is better to use  inline style only for the dynamic part - in this case main has static styles
 
   return (
     <Router>
@@ -91,6 +139,7 @@ function App() {
                 />
               );
             })}
+
             <Route
               path="/auth"
               element={

@@ -5,6 +5,12 @@ import { useConfirmStore, useAlertStore } from "@/store/modalWindowStore";
 import { useMemo, useRef } from "react";
 import "./CsvGenerator.css";
 
+
+//KD:the same about using css modules
+//add title to button 
+//Because you do not use Typescript - iit can be good idea to use prop-typess (npm install prop-types)
+//to describe types of Props
+
 function CsvGenerator({ size = 27, position = "static", filters }) {
   const data = useRecordStore((state) => state.records);
   const openConfirm = useConfirmStore((state) => state.open);
@@ -13,7 +19,6 @@ function CsvGenerator({ size = 27, position = "static", filters }) {
 
   function handleClick(event) {
     event.preventDefault();
-
     openConfirm(
       "Download CSV file?",
       `Name of the file will look like "${fileName}"`,
